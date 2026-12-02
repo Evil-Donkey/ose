@@ -45,10 +45,26 @@ export function CtaFormModalProvider({
     formVariant === "main" ? MAIN_FORM_PAGE_ID : LANDING_PAGE_ID;
 
   // Which form a CTA opens is chosen per button in the CMS ("Form" select -> `modalForm`).
+  // - default: page enquiry form (landing clone or /form, depending on formVariant)
+  // - main: always the /form page form (CMS label: "Default form")
+  // - interest: shorter "Register your interest" clone
   // Anything else (including empty) opens the default enquiry form for this page.
   const forms = {
-    default: { id: defaultFormId, showExploreFields: true },
-    interest: { id: INTEREST_FORM_ID, showExploreFields: false },
+    default: {
+      id: defaultFormId,
+      containerPostId: defaultContainerPostId,
+      showExploreFields: true,
+    },
+    main: {
+      id: MAIN_FORM_ID,
+      containerPostId: MAIN_FORM_PAGE_ID,
+      showExploreFields: true,
+    },
+    interest: {
+      id: INTEREST_FORM_ID,
+      containerPostId: defaultContainerPostId,
+      showExploreFields: false,
+    },
   };
   const getForm = (key) => forms[key] || forms.default;
   const [label, setLabel] = useState("");
@@ -152,7 +168,7 @@ export function CtaFormModalProvider({
                         source={label}
                         showExploreFields={getForm(formKey).showExploreFields}
                         formId={getForm(formKey).id}
-                        containerPostId={defaultContainerPostId}
+                        containerPostId={getForm(formKey).containerPostId}
                       />
                 </div>
               </div>
