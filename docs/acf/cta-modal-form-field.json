@@ -1,5 +1,5 @@
 {
-    "_readme": "Add ONE select sub-field named modal_form (GraphQL: modalForm) to each of these three places in ACF, then update/sync the field group. Keys must be unique, so each has its own key. The Next.js queries request modalForm, so add these before deploying.",
+    "_readme": "Add ONE select sub-field named modal_form (GraphQL: modalForm) to each of these three places in ACF, then update/sync the field group. Keys must be unique, so each has its own key. The Next.js queries request modalForm, so add these before deploying. Choice values: default = page enquiry form (landing or /form by page); main = always /form (label: Default form); interest = short Register your interest form.",
     "centered_cta (layout: Centered CTA)": {
         "key": "field_6915d1a0b7c01",
         "label": "Form (landing page popup)",
@@ -17,6 +17,7 @@
         "show_in_graphql": 1,
         "choices": {
             "default": "Submit your idea (full form)",
+            "main": "Default form",
             "interest": "Register your interest (short form)"
         },
         "default_value": "default",
@@ -45,6 +46,7 @@
         "show_in_graphql": 1,
         "choices": {
             "default": "Submit your idea (full form)",
+            "main": "Default form",
             "interest": "Register your interest (short form)"
         },
         "default_value": "default",
@@ -73,6 +75,7 @@
         "show_in_graphql": 1,
         "choices": {
             "default": "Submit your idea (full form)",
+            "main": "Default form",
             "interest": "Register your interest (short form)"
         },
         "default_value": "default",

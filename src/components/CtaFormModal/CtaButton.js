@@ -25,8 +25,8 @@ export function useHasCtaModal() {
 }
 
 // `colour` forces a button colour theme (e.g. "default" = cyan) regardless of the page theme.
-// `form` picks which form the modal opens ("default" | "interest"); it comes from the CMS and may
-// arrive as an array depending on the ACF select settings.
+// `form` picks which form the modal opens ("default" | "main" | "interest"); it comes from the CMS
+// and may arrive as an array depending on the ACF select settings.
 const CtaButton = ({ label, href, variant, colour, form }) => {
   const modal = useCtaFormModal();
   const pageTheme = usePageTheme();
