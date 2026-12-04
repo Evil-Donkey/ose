@@ -62,6 +62,8 @@ export async function GET(req) {
   // Validate that the URL is from an allowed WordPress host (or subdomain).
   const allowedHosts = [
     'oxfordscienceenterprises-cms.com',
+    'ose.clientapproval2.co.uk',
+    'clientapproval2.co.uk',
     process.env.NEXT_PUBLIC_WORDPRESS_ENDPOINT,
     process.env.NEXT_PUBLIC_WORDPRESS_URL,
   ]

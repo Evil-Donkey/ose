@@ -22,6 +22,16 @@ const nextConfig = {
                 hostname: "**.oxfordscienceenterprises-cms.test",
                 port: "",
             },
+            {
+                protocol: "https",
+                hostname: "ose.clientapproval2.co.uk",
+                port: "",
+            },
+            {
+                protocol: "https",
+                hostname: "**.clientapproval2.co.uk",
+                port: "",
+            },
         ],
         minimumCacheTTL: 31536000,
         formats: ['image/avif', 'image/webp'],
