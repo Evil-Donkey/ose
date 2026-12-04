@@ -101,7 +101,7 @@ const PortfolioNews = ({ portfolioNewsItems, portfolioNewsCategories }) => {
         <div className="flex flex-col lg:flex-row gap-8 justify-between items-center mb-12">
             <div className="flex items-center gap-8">
               <Link href="/news" className={`text-2xl lg:text-3xl ${pathname === '/news' ? 'text-lightblue' : 'text-white'}`}>OSE News</Link>
-              <Link href="/portfolio-news" className={`text-2xl lg:text-3xl ${pathname === '/portfolio-news' ? 'text-lightblue' : 'text-white'}`}>Portfolio News</Link>
+              <Link href="/news" className={`text-2xl lg:text-3xl ${pathname === '/news' ? 'text-lightblue' : 'text-white'}`}>News</Link>
             </div>
             {/* Category Filter Dropdown */}
             <div className="flex items-center" ref={dropdownRef}>

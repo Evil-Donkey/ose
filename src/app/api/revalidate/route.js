@@ -2,12 +2,18 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 
 const POST_TYPE_TO_PATHS = {
-  post: (slug) => ["/news", slug && `/news/${slug}`],
+  // Unified News: revalidate hub + both possible single paths (story flag decides canonical)
+  post: (slug) => [
+    "/news",
+    slug && `/news/${slug}`,
+    slug && `/stories/${slug}`,
+  ],
   portfolio: (slug) => ["/portfolio", slug && `/portfolio/${slug}`],
-  story: (slug) => ["/stories", slug && `/stories/${slug}`],
+  // Legacy CPT hooks kept until migration removes those types
+  story: (slug) => ["/news", slug && `/stories/${slug}`],
   team: (slug) => ["/who", slug && `/who/${slug}`],
   founder: (slug) => ["/founders", slug && `/founders/${slug}`],
-  portfolio_news: () => ["/portfolio-news"],
+  portfolio_news: () => ["/news"],
 };
 
 const PAGE_SLUG_TO_PATH = {
@@ -26,7 +32,8 @@ const PAGE_SLUG_TO_PATH = {
   uncover: "/uncover",
   news: "/news",
   portfolio: "/portfolio",
-  stories: "/stories",
+  stories: "/news",
+  "portfolio-news": "/news",
   contact: "/contact",
   "privacy-policy": "/privacy-policy",
   "terms-conditions": "/terms-conditions",

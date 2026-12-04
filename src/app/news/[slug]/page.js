@@ -1,9 +1,8 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import getNewsBySlug from "@/lib/getNewsBySlug";
 import Container from "@/components/Container";
 import HeaderServer from "@/components/Header/HeaderServer";
 import Link from "next/link";
-import Button from "@/components/Button";
 import { formatDate } from "@/lib/formatDate";
 import { proxyImageUrl } from "@/lib/proxyImage";
 
@@ -33,6 +32,14 @@ export default async function NewsSinglePage({ params }) {
     notFound();
   }
 
+  if (item.isStory) {
+    redirect(`/stories/${item.slug}`);
+  }
+
+  if (item.news?.externalUrl) {
+    redirect(item.news.externalUrl);
+  }
+
   const { title, content, featuredImage, categories, date } = item;
 
   return (
@@ -45,7 +52,7 @@ export default async function NewsSinglePage({ params }) {
                     <Link href="/news" className="text-white text-base font-medium mb-5 flex">&lt; Back to News</Link>
 
                     <div className="space-y-4">
-                        {categories.nodes.map(category => (
+                        {categories?.nodes?.map(category => (
                             <span key={category.id} className="inline-block bg-lightblue-02 text-blue-02 px-3 py-1 rounded-full text-xs font-medium uppercase tracking-wide">
                                 {category.name}
                             </span>
@@ -68,29 +75,8 @@ export default async function NewsSinglePage({ params }) {
                 <div className="flex flex-col gap-4 lg:px-40">
                     {content && <div className="mt-4 flex flex-col gap-4 text-base lg:text-lg prose max-w-none text-blue-02 prose-p:mb-1 prose-p:mt-0 prose-strong:text-blue-02 prose-h2:text-darkblue prose-h2:mb-0 prose-h2:mt-3 prose-h2:text-xl prose-a:text-blue-02 prose-a:underline prose-ul:m-0 marker:text-lightblue" dangerouslySetInnerHTML={{ __html: content }} />}
                 </div>
-
-                
-                {/* {(() => {
-                    const currentIndex = sortedItems.findIndex(i => i.slug === slug);
-                    const prev = currentIndex > 0 ? sortedItems[currentIndex - 1] : null;
-                    const next = currentIndex < sortedItems.length - 1 ? sortedItems[currentIndex + 1] : null;
-                    return (
-                        <div className="grid grid-cols-2 gap-8 mt-16">
-                            <div className="justify-self-end">
-                                {prev && (
-                                    <Button href={`/news/${prev.slug}`}>Previous</Button>
-                                )}
-                            </div>
-                            <div>
-                                {next && (
-                                    <Button href={`/news/${next.slug}`}>Next</Button>
-                                )}
-                            </div>
-                        </div>
-                    );
-                })()} */}
             </Container>
         </div>
     </>
   );
-} 
+}

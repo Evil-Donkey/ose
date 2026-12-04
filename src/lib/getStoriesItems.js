@@ -1,6 +1,7 @@
+import getNewsItems from "./getNewsItems";
 import fetchAPI from "./api";
 
-const STORIES_ITEMS_QUERY = `
+const LEGACY_STORIES_QUERY = `
   query Stories {
     stories(first: 1000, where: {orderby: {field: MENU_ORDER, order: ASC}}) {
       nodes {
@@ -45,16 +46,23 @@ const STORIES_ITEMS_QUERY = `
   }
 `;
 
+/**
+ * Story list for prev/next and any remaining story consumers.
+ * Prefers unified News posts with isStory; falls back to legacy CPT.
+ */
 export default async function getStoriesItems(preview = false) {
-  const data = await fetchAPI(STORIES_ITEMS_QUERY, { preview });
+  const posts = await getNewsItems(preview);
+  const storyPosts = (posts || []).filter((p) => p.isStory);
 
-  // Throw on fetch failure so /stories/[slug] pages using stories.find(slug)
-  // don't ISR-cache a bogus notFound() when WP is temporarily down.
-  // Skipped at build phase so a transient blip doesn't fail the deploy.
-  const isBuildPhase = process.env.NEXT_PHASE === 'phase-production-build';
+  if (storyPosts.length > 0) {
+    return storyPosts;
+  }
+
+  const data = await fetchAPI(LEGACY_STORIES_QUERY, { preview });
+  const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
   if (!preview && !isBuildPhase && data === null) {
-    throw new Error('CMS_FETCH_FAILED: stories list');
+    throw new Error("CMS_FETCH_FAILED: stories list");
   }
 
   return data?.stories?.nodes || [];
-} 
+}
