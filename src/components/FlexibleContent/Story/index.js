@@ -13,21 +13,20 @@ import { proxyImageUrl } from '@/lib/proxyImage';
 gsap.registerPlugin(ScrollTrigger);
 
 const Story = ({ data }) => {
-    if (!data?.story) return null;
-
-    const { content, title, story, featuredImage, uri, slug, sectionLabel } = data.story;
-    const backgroundImage = featuredImage?.node?.mediaItemUrl || null;
-    const { author, quote, quoteImage, secondCopyBlock } = story || {};
-    const storyHref = slug ? `/stories/${slug}` : uri || "/news";
-
     const titleRef = useRef(null);
     const mainTitleRef = useRef(null);
     const copyRef = useRef([]);
     const imageRef = useRef(null);
 
-
+    const storyNode = data?.story;
+    const { content, title, story, featuredImage, uri, slug, sectionLabel } = storyNode || {};
+    const backgroundImage = featuredImage?.node?.mediaItemUrl || null;
+    const { author, quote, quoteImage, secondCopyBlock } = story || {};
+    const storyHref = slug ? `/stories/${slug}` : uri || "/news";
 
     useEffect(() => {
+        if (!storyNode) return undefined;
+
         const titleTl = gsap.timeline();
         titleTl.to(imageRef.current, {
             scale: 1,
@@ -89,7 +88,9 @@ const Story = ({ data }) => {
         return () => {
             ScrollTrigger.getAll().forEach(trigger => trigger.kill());
         };
-    }, []);
+    }, [storyNode]);
+
+    if (!storyNode) return null;
 
     // Function to truncate HTML content to 120 words while preserving HTML tags
     const truncateHTML = (html, wordLimit = 120) => {
