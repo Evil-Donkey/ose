@@ -6,6 +6,17 @@ const POST_FIELDS = `
   slug
   date
   content(format: RENDERED)
+  isStory
+  isFeatured
+  news {
+    shortDescription
+    externalUrl
+    thumbnailImage {
+      altText
+      caption
+      mediaItemUrl
+    }
+  }
   featuredImage {
     node {
       altText
@@ -14,6 +25,13 @@ const POST_FIELDS = `
     }
   }
   categories {
+    nodes {
+      id
+      name
+      slug
+    }
+  }
+  newsSectors {
     nodes {
       id
       name

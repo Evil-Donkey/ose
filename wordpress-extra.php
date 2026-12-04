@@ -1838,3 +1838,189 @@ add_action('parse_request', function($wp) {
         wp_die('Access denied. Files in this directory are protected and cannot be accessed directly.', 'Forbidden', ['response' => 403]);
     }
 }, 1); // Priority 1 to run early
+
+// =============================================================================
+// Unified News model (core post + news-sector + is_story / featured flags)
+// Stories + Portfolio News CPTs remain registered until migration is verified,
+// then remove their register_post_type / register_taxonomy blocks above.
+// =============================================================================
+
+// Relabel core Posts as News in admin
+add_action( 'init', function() {
+	global $wp_post_types;
+	if ( empty( $wp_post_types['post'] ) ) {
+		return;
+	}
+	$labels = &$wp_post_types['post']->labels;
+	$labels->name               = 'News';
+	$labels->singular_name      = 'News';
+	$labels->add_new            = 'Add News';
+	$labels->add_new_item       = 'Add News';
+	$labels->edit_item          = 'Edit News';
+	$labels->new_item           = 'News';
+	$labels->view_item          = 'View News';
+	$labels->search_items       = 'Search News';
+	$labels->not_found          = 'No news found';
+	$labels->not_found_in_trash = 'No news found in Trash';
+	$labels->all_items          = 'All News';
+	$labels->menu_name          = 'News';
+	$labels->name_admin_bar     = 'News';
+}, 20 );
+
+// News sectors taxonomy on core post
+add_action( 'init', function() {
+	register_taxonomy( 'news-sector', 'post', [
+		'labels' => [
+			'name'          => __( 'Sectors', 'your-textdomain' ),
+			'singular_name' => __( 'Sector', 'your-textdomain' ),
+			'menu_name'     => __( 'Sectors', 'your-textdomain' ),
+		],
+		'hierarchical'       => true,
+		'public'             => true,
+		'show_ui'            => true,
+		'show_admin_column'  => true,
+		'show_in_rest'       => true,
+		'show_in_graphql'    => true,
+		'graphql_single_name'=> 'newsSector',
+		'graphql_plural_name'=> 'newsSectors',
+	] );
+} );
+
+// Seed the four sector terms (idempotent)
+add_action( 'init', function() {
+	$sectors = [ 'Deep Tech', 'HealthTech', 'Life Sciences', 'OSE' ];
+	foreach ( $sectors as $name ) {
+		if ( ! term_exists( $name, 'news-sector' ) ) {
+			wp_insert_term( $name, 'news-sector' );
+		}
+	}
+}, 30 );
+
+// Seed the five primary news categories (idempotent)
+add_action( 'init', function() {
+	$cats = [
+		'OSE News',
+		'Portfolio News',
+		'Ecosystem News',
+		'Spotlight',
+		'Thought Leadership',
+	];
+	foreach ( $cats as $name ) {
+		if ( ! term_exists( $name, 'category' ) ) {
+			wp_insert_term( $name, 'category' );
+		}
+	}
+}, 30 );
+
+// ACF: is_story + featured on News (post)
+add_action( 'acf/init', function() {
+	if ( ! function_exists( 'acf_add_local_field_group' ) ) {
+		return;
+	}
+	acf_add_local_field_group( [
+		'key'    => 'group_ose_news_flags',
+		'title'  => 'News flags',
+		'fields' => [
+			[
+				'key'           => 'field_ose_is_story',
+				'label'         => 'Story',
+				'name'          => 'is_story',
+				'type'          => 'true_false',
+				'instructions'  => 'Mark as a Story (uses the Stories single layout and Stories carousels on /news).',
+				'ui'            => 1,
+				'default_value' => 0,
+				'show_in_graphql' => true,
+				'graphql_field_name' => 'isStory',
+			],
+			[
+				'key'           => 'field_ose_featured',
+				'label'         => 'Featured',
+				'name'          => 'featured',
+				'type'          => 'true_false',
+				'instructions'  => 'Show in the Featured News or Featured Stories carousel (depending on the Story flag).',
+				'ui'            => 1,
+				'default_value' => 0,
+				'show_in_graphql' => true,
+				'graphql_field_name' => 'featured',
+			],
+		],
+		'location' => [
+			[
+				[
+					'param'    => 'post_type',
+					'operator' => '==',
+					'value'    => 'post',
+				],
+			],
+		],
+		'show_in_graphql'   => true,
+		'graphql_field_name'=> 'newsFlags',
+	] );
+} );
+
+// Fallback GraphQL fields on Post (works even if ACF GraphQL naming differs)
+add_action( 'graphql_register_types', function() {
+	$bool_resolve = function( $post, $meta_key ) {
+		$post_id = is_object( $post ) && isset( $post->databaseId )
+			? (int) $post->databaseId
+			: ( is_object( $post ) && isset( $post->ID ) ? (int) $post->ID : 0 );
+		if ( ! $post_id ) {
+			return false;
+		}
+		if ( function_exists( 'get_field' ) ) {
+			return (bool) get_field( $meta_key, $post_id );
+		}
+		return (bool) get_post_meta( $post_id, $meta_key, true );
+	};
+
+	register_graphql_field( 'Post', 'isStory', [
+		'type'        => 'Boolean',
+		'description' => 'Whether this news item is treated as a Story.',
+		'resolve'     => function( $post ) use ( $bool_resolve ) {
+			return $bool_resolve( $post, 'is_story' );
+		},
+	] );
+
+	register_graphql_field( 'Post', 'isFeatured', [
+		'type'        => 'Boolean',
+		'description' => 'Whether this news item is featured on the News hub.',
+		'resolve'     => function( $post ) use ( $bool_resolve ) {
+			return $bool_resolve( $post, 'featured' );
+		},
+	] );
+} );
+
+// Admin columns for Story / Featured
+add_filter( 'manage_post_posts_columns', function( $columns ) {
+	$columns['ose_is_story']  = 'Story';
+	$columns['ose_featured']  = 'Featured';
+	return $columns;
+} );
+
+add_action( 'manage_post_posts_custom_column', function( $column, $post_id ) {
+	if ( $column === 'ose_is_story' ) {
+		echo get_field( 'is_story', $post_id ) ? 'Yes' : '—';
+	}
+	if ( $column === 'ose_featured' ) {
+		echo get_field( 'featured', $post_id ) ? 'Yes' : '—';
+	}
+}, 10, 2 );
+
+// Raise WPGraphQL connection cap (default 100). News hub paginates in Next as
+// well, but a higher ceiling reduces round-trips.
+add_filter( 'graphql_connection_max_query_amount', function() {
+	return 1000;
+} );
+
+// Allow Story ACF field groups (flexible content, card excerpt, mobile image)
+// to appear on unified News posts so GraphQL `story { … }` resolves on Post.
+add_filter( 'acf/location/rule_match/post_type', function( $match, $rule, $screen ) {
+	if ( empty( $screen['post_type'] ) || $screen['post_type'] !== 'post' ) {
+		return $match;
+	}
+	// When a group targets stories, also match post (is_story editors use News)
+	if ( isset( $rule['value'] ) && $rule['value'] === 'stories' && $rule['operator'] === '==' ) {
+		return true;
+	}
+	return $match;
+}, 20, 3 );

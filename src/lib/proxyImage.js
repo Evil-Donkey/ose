@@ -13,6 +13,8 @@ export function proxyImageUrl(imageUrl, forceProxy = false) {
 
   const wordpressHosts = [
     'oxfordscienceenterprises-cms.com',
+    'ose.clientapproval2.co.uk',
+    'clientapproval2.co.uk',
     process.env.NEXT_PUBLIC_WORDPRESS_ENDPOINT,
     process.env.NEXT_PUBLIC_WORDPRESS_URL,
   ]

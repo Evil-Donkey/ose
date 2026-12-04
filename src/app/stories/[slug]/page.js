@@ -1,9 +1,10 @@
 import getStoryBySlug from "@/lib/getStoryBySlug";
 import getStoryData from "@/lib/getStoryData";
+import getNewsBySlug from "@/lib/getNewsBySlug";
 import getPopOutData from "@/lib/getPopOutData";
 import FlexiblePageClient from "@/components/Templates/FlexiblePageClient";
 import getStoriesItems from "@/lib/getStoriesItems";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import Container from "@/components/Container";
 import Button from "@/components/Button";
 import gsap from "gsap";
@@ -34,6 +35,13 @@ export async function generateMetadata({ params }) {
 
 export default async function StoryPage({ params }) {
   const { slug } = await params;
+
+  // Non-story News posts should live under /news/[slug]
+  const newsPost = await getNewsBySlug(slug, { preview: false });
+  if (newsPost && newsPost.isStory === false) {
+    redirect(`/news/${newsPost.slug}`);
+  }
+
   const [story, stories] = await Promise.all([
     getStoryBySlug(slug, { preview: false }),
     getStoriesItems(),
@@ -53,14 +61,17 @@ export default async function StoryPage({ params }) {
     ? (currentIndex < stories.length - 1 ? stories[currentIndex + 1] : stories[0])
     : null;
 
-  const storyData = await getStoryData(story.databaseId);
+  const storyData = await getStoryData(story.databaseId, false, story.slug);
   const flexibleContent = storyData.flexibleContent;
   const popOutData = await getPopOutData();
   const footerData = await getFooterData();
   const backgroundImage = story.featuredImage?.node?.mediaItemUrl;
   const backgroundImageMobile = story.mobileFeaturedImage?.mobileFeaturedImage?.mediaItemUrl;
+  const desktopHeroImage = backgroundImage || backgroundImageMobile;
   const title = story.title;
   const content = story.content;
+  const heroCaption = story.featuredImage?.node?.caption
+    || story.mobileFeaturedImage?.mobileFeaturedImage?.caption;
 
   const ctaData = {
     copy: footerData.ctaCopy,
@@ -71,12 +82,19 @@ export default async function StoryPage({ params }) {
   return (
     <>
         <div className="relative w-full min-h-dvh h-full">
-            {(backgroundImage || backgroundImageMobile) &&
+            {(desktopHeroImage || backgroundImageMobile) &&
                 <>
-                    <div className={`absolute top-0 left-0 w-full h-full bg-cover bg-center ${backgroundImageMobile ? "hidden lg:block" : ""}`} style={{ backgroundImage: `url(${proxyImageUrl(backgroundImage)})` }} />
-                    {backgroundImageMobile && <div className="absolute top-0 left-0 w-full h-full bg-cover bg-center lg:hidden" style={{ backgroundImage: `url(${proxyImageUrl(backgroundImageMobile)})` }} />}
+                    <div
+                      className={`absolute top-0 left-0 w-full h-full bg-cover bg-center ${backgroundImageMobile && backgroundImage ? "hidden lg:block" : ""}`}
+                      style={{ backgroundImage: `url(${proxyImageUrl(desktopHeroImage)})` }}
+                    />
+                    {backgroundImageMobile && backgroundImage && (
+                      <div className="absolute top-0 left-0 w-full h-full bg-cover bg-center lg:hidden" style={{ backgroundImage: `url(${proxyImageUrl(backgroundImageMobile)})` }} />
+                    )}
                     <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-t from-black/40 to-black/0" />
-                    {story.featuredImage.node.caption && <div className="hidden lg:block absolute bottom-8 right-8 text-xs 2xl:text-sm lg:text-end mt-10 lg:mt-0 text-white" dangerouslySetInnerHTML={{ __html: story.featuredImage.node.caption }} />}
+                    {heroCaption && (
+                      <div className="hidden lg:block absolute bottom-8 right-8 text-xs 2xl:text-sm lg:text-end mt-10 lg:mt-0 text-white" dangerouslySetInnerHTML={{ __html: heroCaption }} />
+                    )}
                 </>
             }
             {title &&
