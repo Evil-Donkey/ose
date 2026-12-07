@@ -61,7 +61,7 @@ export default async function StoryPage({ params }) {
     ? (currentIndex < stories.length - 1 ? stories[currentIndex + 1] : stories[0])
     : null;
 
-  const storyData = await getStoryData(story.databaseId, false, story.slug);
+  const storyData = await getStoryData(story.databaseId, false);
   const flexibleContent = storyData.flexibleContent;
   const popOutData = await getPopOutData();
   const footerData = await getFooterData();

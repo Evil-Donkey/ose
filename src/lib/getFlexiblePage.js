@@ -291,6 +291,7 @@ const FLEXIBLE_CONTENT_QUERY = `
               }
               ... on Story {
                 id
+                slug
                 content(format: RENDERED)
                 title(format: RENDERED)
                 uri
@@ -329,11 +330,6 @@ const FLEXIBLE_CONTENT_QUERY = `
                 uri
               }
               ... on Portfolio {
-                id
-                link
-                uri
-              }
-              ... on Story {
                 id
                 link
                 uri
@@ -395,6 +391,7 @@ const FLEXIBLE_CONTENT_QUERY = `
               }
               ... on Story {
                 id
+                slug
                 content(format: RENDERED)
                 title(format: RENDERED)
                 link

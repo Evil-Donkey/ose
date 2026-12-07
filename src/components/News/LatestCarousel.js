@@ -118,7 +118,7 @@ export default function LatestCarousel({
       <style jsx global>{`
         .latest-news-swiper .swiper-scrollbar {
           background: #ffffff;
-          height: 4px;
+          height: 7px;
           border-radius: 999px;
           width: min(280px, 40%);
           left: 50%;

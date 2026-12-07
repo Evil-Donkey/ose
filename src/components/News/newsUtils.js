@@ -1,10 +1,13 @@
 const COLOUR_FALLBACKS = ["bg-white", "bg-blue-02", "bg-lightblue"];
 
+/** Used when a news item has no featured / thumbnail image. */
+export const NEWS_IMAGE_PLACEHOLDER = "/news-placeholder.jpg";
+
 export function getPostImage(item) {
   return (
     item?.news?.thumbnailImage?.mediaItemUrl ||
     item?.featuredImage?.node?.mediaItemUrl ||
-    null
+    NEWS_IMAGE_PLACEHOLDER
   );
 }
 

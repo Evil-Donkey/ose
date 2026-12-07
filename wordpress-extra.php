@@ -214,11 +214,13 @@ add_action('init', function() {
 });
 
 
-// stories custom post type
+// stories custom post type — kept registered for GraphQL / legacy relationships;
+// hidden from the admin menu (editors use unified News posts instead).
 add_post_type_support( 'stories', 'thumbnail' );
 add_action( 'init', function() {
   register_post_type( 'stories', [
      'show_ui' => true,
+     'show_in_menu' => false,
      'labels'  => [
          'name' => __( 'Stories', 'your-textdomain' ),
          'singular_name' => __( 'Stories', 'your-textdomain' ),
@@ -244,6 +246,7 @@ add_action('init', function() {
      'menu_name' => __( 'Stories Types', 'your-textdomain' ),
    ],
     'hierarchical' => true,
+   'show_ui' => false,
    'show_in_graphql' => true,
    'graphql_single_name' => 'storiesType',
    'graphql_plural_name' => 'storiesTypes',
@@ -258,6 +261,7 @@ add_action('init', function() {
      'menu_name' => __( 'Stories Sector', 'your-textdomain' ),
    ],
     'hierarchical' => true,
+   'show_ui' => false,
    'show_in_graphql' => true,
    'graphql_single_name' => 'storiesSector',
    'graphql_plural_name' => 'storiesSectors',
@@ -412,25 +416,7 @@ add_action( 'graphql_register_types', function() {
 });
 
 
-// Add the field in the Edit Term screen - Stories Type
-add_action('stories-type_edit_form_fields', function($term) {
-   $value = get_term_meta($term->term_id, 'stories_custom_order', true);
-   ?>
-   <tr class="form-field">
-       <th scope="row"><label for="stories_custom_order">Custom Order</label></th>
-       <td>
-           <input name="stories_custom_order" id="stories_custom_order" type="number" value="<?php echo esc_attr($value); ?>" />
-           <p class="description">Set a numeric value for custom order.</p>
-       </td>
-   </tr>
-   <?php
-});
-// Save the value
-add_action('edited_stories-type', function($term_id) {
-   if (isset($_POST['stories_custom_order'])) {
-       update_term_meta($term_id, 'stories_custom_order', intval($_POST['stories_custom_order']));
-   }
-});
+// Stories Type custom order (GraphQL only; taxonomy UI is hidden)
 add_action( 'graphql_register_types', function() {
  register_graphql_field( 'storiesType', 'customOrder', [
    'type' => 'Int',
@@ -567,10 +553,11 @@ add_action('save_post_portfolio', function($post_id) {
 });
 
 
-// Portfolio News custom post type
+// Portfolio News CPT — registered for GraphQL / legacy data; hidden from admin menu.
 add_action( 'init', function() {
   register_post_type( 'portfolio-news', [
      'show_ui' => true,
+     'show_in_menu' => false,
      'labels'  => [
          'name' => __( 'Portfolio News', 'your-textdomain' ),
          'singular_name' => __( 'Portfolio News', 'your-textdomain' ),
@@ -586,7 +573,6 @@ add_action( 'init', function() {
   ] );
 } );
 
-// portfolio categories
 add_action('init', function() {
  register_taxonomy( 'portfolio-news-category', 'portfolio-news', [
    'labels'  => [
@@ -595,15 +581,12 @@ add_action('init', function() {
      'menu_name' => __( 'Portfolio News Categories', 'your-textdomain' ),
    ],
     'hierarchical' => true,
+   'show_ui' => false,
    'show_in_graphql' => true,
    'graphql_single_name' => 'portfolioNewsCategory',
    'graphql_plural_name' => 'portfolioNewsCategories',
  ]);
 });
-
-
-
-
 
 
 // Add custom columns to the Team post type
@@ -1841,8 +1824,8 @@ add_action('parse_request', function($wp) {
 
 // =============================================================================
 // Unified News model (core post + news-sector + is_story / featured flags)
-// Stories + Portfolio News CPTs remain registered until migration is verified,
-// then remove their register_post_type / register_taxonomy blocks above.
+// Legacy stories + portfolio-news CPTs stay registered (GraphQL / relationships)
+// but are hidden from the admin menu — editors use News posts.
 // =============================================================================
 
 // Relabel core Posts as News in admin
@@ -2011,6 +1994,92 @@ add_action( 'manage_post_posts_custom_column', function( $column, $post_id ) {
 add_filter( 'graphql_connection_max_query_amount', function() {
 	return 1000;
 } );
+
+/**
+ * Map a legacy stories / portfolio-news post ID to its migrated core post.
+ *
+ * @param int $legacy_id
+ * @return int|null Migrated post ID or null.
+ */
+function ose_migrated_post_id_for_legacy( $legacy_id ) {
+	$legacy_id = (int) $legacy_id;
+	if ( $legacy_id <= 0 ) {
+		return null;
+	}
+
+	$post = get_post( $legacy_id );
+	if ( $post && $post->post_type === 'post' ) {
+		return $legacy_id;
+	}
+
+	foreach ( [ 'stories:' . $legacy_id, 'portfolio-news:' . $legacy_id ] as $meta_value ) {
+		$found = get_posts(
+			[
+				'post_type'              => 'post',
+				'post_status'            => 'any',
+				'posts_per_page'         => 1,
+				'fields'                 => 'ids',
+				'no_found_rows'          => true,
+				'update_post_meta_cache' => false,
+				'update_post_term_cache' => false,
+				'meta_key'               => 'migrated_from',
+				'meta_value'             => $meta_value,
+			]
+		);
+		if ( ! empty( $found[0] ) ) {
+			return (int) $found[0];
+		}
+	}
+
+	return null;
+}
+
+/**
+ * Prefer migrated News posts in ACF relationships when available; otherwise
+ * keep the original value (legacy CPT rows still resolve while registered).
+ *
+ * @param mixed $value
+ * @param bool  $as_objects
+ * @return mixed
+ */
+function ose_remap_legacy_relationship_value( $value, $as_objects = false ) {
+	if ( ! is_array( $value ) || ! $value ) {
+		return $value;
+	}
+
+	$out = [];
+	foreach ( $value as $item ) {
+		$is_object = is_object( $item ) && isset( $item->ID );
+		$id        = $is_object ? (int) $item->ID : (int) $item;
+		if ( $id <= 0 ) {
+			$out[] = $item;
+			continue;
+		}
+
+		$mapped = ose_migrated_post_id_for_legacy( $id );
+		if ( ! $mapped || $mapped === $id ) {
+			$out[] = $item;
+			continue;
+		}
+
+		if ( $as_objects ) {
+			$post  = get_post( $mapped );
+			$out[] = $post ? $post : $item;
+		} else {
+			$out[] = $mapped;
+		}
+	}
+
+	return $out;
+}
+
+add_filter( 'acf/load_value/type=relationship', function( $value ) {
+	return ose_remap_legacy_relationship_value( $value, false );
+}, 20 );
+
+add_filter( 'acf/format_value/type=relationship', function( $value ) {
+	return ose_remap_legacy_relationship_value( $value, true );
+}, 20 );
 
 // Allow Story ACF field groups (flexible content, card excerpt, mobile image)
 // to appear on unified News posts so GraphQL `story { … }` resolves on Post.

@@ -36,5 +36,5 @@ wp eval-file /path/to/oxfordscienceenterprises/scripts/migrate-news-unify.php ap
 
 1. Confirm `/news` hub, singles, redirects, flexible News blocks.
 2. In ACF, update Story / Stories / OneColumn CTA (and News) relationship fields to allow **Post**; then re-add `... on Post` fragments in `getFlexiblePage.js`.
-3. Remove `stories` and `portfolio-news` CPT registration from `wordpress-extra.php`.
-4. Re-save any Flexible Content relationship fields that still point at old CPT IDs.
+3. Keep `stories` / `portfolio-news` CPTs registered for GraphQL & legacy relationships, but hide them from the admin menu (`show_in_menu` => false). Editors use unified News.
+4. Optionally re-save Flexible Content relationships to point at migrated News posts when convenient.

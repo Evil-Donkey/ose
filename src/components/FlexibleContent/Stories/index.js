@@ -3,10 +3,10 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Image from "next/image";
 import Button from "@/components/Button";
 import Container from "../../Container";
 import formatSectionLabel from '@/lib/formatSectionLabel';
+import { proxyImageUrl } from '@/lib/proxyImage';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -67,12 +67,19 @@ const Stories = ({ data }) => {
                         const href = slug ? `/stories/${slug}` : (uri || "/news");
                         return (
                             <div key={index} ref={el => ctaRef.current[index] = el} className="relative overflow-hidden rounded-3xl group p-8 2xl:p-12 opacity-0 translate-y-20 min-h-[500px]">
-                                {featuredImage?.node?.mediaItemUrl && 
+                                {featuredImage?.node?.mediaItemUrl && (
                                     <>
-                                        <Image src={featuredImage.node.mediaItemUrl} alt={featuredImage.node.altText || ''} width={1000} height={1000} className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-all duration-300" />
-                                        <div className="absolute top-0 left-0 w-full h-full bg-black/50" />
+                                        <div
+                                            className="absolute inset-0 bg-cover bg-center transition-transform duration-300 group-hover:scale-110"
+                                            style={{
+                                                backgroundImage: `url(${proxyImageUrl(featuredImage.node.mediaItemUrl)})`,
+                                            }}
+                                            role="img"
+                                            aria-label={featuredImage.node.altText || title || ""}
+                                        />
+                                        <div className="absolute inset-0 bg-black/50" />
                                     </>
-                                }
+                                )}
                                 <div className="relative z-10 flex flex-col justify-end h-full">
                                     <div>
                                         {title && <h3 className="text-3xl md:text-5xl/13 2xl:text-6xl text-white mb-6">{title}</h3>}

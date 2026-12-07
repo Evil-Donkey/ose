@@ -9,7 +9,7 @@ const POST_TYPE_TO_PATHS = {
     slug && `/stories/${slug}`,
   ],
   portfolio: (slug) => ["/portfolio", slug && `/portfolio/${slug}`],
-  // Legacy CPT hooks kept until migration removes those types
+  // Harmless aliases if old CMS webhooks still fire after CPT unregister
   story: (slug) => ["/news", slug && `/stories/${slug}`],
   team: (slug) => ["/who", slug && `/who/${slug}`],
   founder: (slug) => ["/founders", slug && `/founders/${slug}`],

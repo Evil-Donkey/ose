@@ -163,43 +163,43 @@ export default function AllPosts({ items, categories = [], sectors = [] }) {
     >
       <Container className="py-16 lg:py-24 2xl:py-28">
         <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6 mb-10 lg:mb-14">
-          <div className="flex items-end justify-between gap-4 w-full lg:w-auto">
-            <h2 className="text-darkblue text-2xl sm:text-3xl md:text-[2.9rem]/15 2xl:text-[4rem]/20 tracking-tight font-medium">
-              All posts
-            </h2>
+          <h2 className="text-darkblue text-2xl sm:text-3xl md:text-[2.9rem]/15 2xl:text-[4rem]/20 tracking-tight font-medium">
+            All posts
+          </h2>
+          <div className="flex flex-col items-stretch sm:items-end gap-3 w-full lg:w-auto">
             <button
               type="button"
               onClick={clearFilters}
               disabled={!hasFilters}
-              className="text-darkblue text-sm font-medium uppercase tracking-wide underline underline-offset-4 cursor-pointer shrink-0 pb-1 hover:text-lightblue disabled:opacity-40 disabled:cursor-not-allowed"
+              className="text-darkblue text-sm font-medium uppercase tracking-wide underline underline-offset-4 cursor-pointer self-end hover:text-lightblue disabled:opacity-40 disabled:cursor-not-allowed"
             >
               Clear filters
             </button>
-          </div>
-          <div className="flex flex-row gap-3 w-full lg:w-auto">
-            <div className="flex-1 min-w-0 lg:flex-none">
-              <MultiSelect
-                label="Select category"
-                options={categories}
-                selected={selectedCategories}
-                align="left"
-                onChange={(next) => {
-                  setSelectedCategories(next);
-                  setPage(1);
-                }}
-              />
-            </div>
-            <div className="flex-1 min-w-0 lg:flex-none">
-              <MultiSelect
-                label="Select sector"
-                options={sectors}
-                selected={selectedSectors}
-                align="right"
-                onChange={(next) => {
-                  setSelectedSectors(next);
-                  setPage(1);
-                }}
-              />
+            <div className="flex flex-row gap-3 w-full lg:w-auto">
+              <div className="flex-1 min-w-0 lg:flex-none">
+                <MultiSelect
+                  label="Select category"
+                  options={categories}
+                  selected={selectedCategories}
+                  align="left"
+                  onChange={(next) => {
+                    setSelectedCategories(next);
+                    setPage(1);
+                  }}
+                />
+              </div>
+              <div className="flex-1 min-w-0 lg:flex-none">
+                <MultiSelect
+                  label="Select sector"
+                  options={sectors}
+                  selected={selectedSectors}
+                  align="right"
+                  onChange={(next) => {
+                    setSelectedSectors(next);
+                    setPage(1);
+                  }}
+                />
+              </div>
             </div>
           </div>
         </div>
