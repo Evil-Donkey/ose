@@ -1,10 +1,5 @@
-import StoriesPageView from "./StoriesPageView";
-import generateMetadataFromLib from "@/lib/generateMetadata";
+import { redirect } from "next/navigation";
 
-export async function generateMetadata() {
-  return await generateMetadataFromLib("1254");
-}
-
-export default async function StoriesPage() {
-  return <StoriesPageView preview={false} />;
+export default function StoriesPage() {
+  redirect("/news");
 }
