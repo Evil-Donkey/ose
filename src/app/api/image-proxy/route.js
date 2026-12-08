@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import {
-  IMAGE_PROXY_MAX_DURATION_SECONDS,
   UPSTREAM_TIMEOUT_MS,
   UPSTREAM_MAX_ATTEMPTS,
   UPSTREAM_USER_AGENT,
@@ -13,9 +12,9 @@ import {
   isAllowedImageHost,
 } from "@/lib/imageProxyUpstream";
 
-// Large CMS hero PNGs need longer than Vercel's default ~15s when the
-// upstream is cold / slow. Keep this above attempts × UPSTREAM_TIMEOUT_MS.
-export const maxDuration = IMAGE_PROXY_MAX_DURATION_SECONDS;
+// Next.js requires a literal here (imported identifiers are rejected at build).
+// Keep this ≥ UPSTREAM_MAX_ATTEMPTS × UPSTREAM_TIMEOUT_MS (see imageProxyUpstream).
+export const maxDuration = 60;
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
