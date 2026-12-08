@@ -59,12 +59,14 @@ const Stories = ({ data }) => {
             </div>
 
             {/* CTA Grid */}
-            {stories &&
+            {stories?.length > 0 &&
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-12">
-                    {stories.map((story, index) => {
-                        const { title, content, featuredImage, uri, story: { cardExcerpt } } = story;
+                    {stories.filter(Boolean).map((story, index) => {
+                        const { title, content, featuredImage, uri, slug, story: storyFields } = story;
+                        const cardExcerpt = storyFields?.cardExcerpt;
+                        const href = slug ? `/stories/${slug}` : (uri || '/news');
                         return (
-                            <div key={index} ref={el => ctaRef.current[index] = el} className="relative overflow-hidden rounded-3xl group p-8 2xl:p-12 opacity-0 translate-y-20 min-h-[500px]">
+                            <div key={story.databaseId || story.id || index} ref={el => ctaRef.current[index] = el} className="relative overflow-hidden rounded-3xl group p-8 2xl:p-12 opacity-0 translate-y-20 min-h-[500px]">
                                 {featuredImage?.node?.mediaItemUrl && 
                                     <>
                                         <Image src={featuredImage.node.mediaItemUrl} alt={featuredImage.node.altText || ''} width={1000} height={1000} className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-all duration-300" />
@@ -74,9 +76,9 @@ const Stories = ({ data }) => {
                                 <div className="relative z-10 flex flex-col justify-end h-full">
                                     <div>
                                         {title && <h3 className="text-3xl md:text-5xl/13 2xl:text-6xl text-white mb-6">{title}</h3>}
-                                        {(cardExcerpt || content) && <div className="text-white mb-8 text-base md:text-xl" dangerouslySetInnerHTML={{ __html: cardExcerpt || content.split(' ').slice(0, 20).join(' ') + ' ...' }} />}
+                                        {(cardExcerpt || content) && <div className="text-white mb-8 text-base md:text-xl" dangerouslySetInnerHTML={{ __html: cardExcerpt || `${content.split(' ').slice(0, 20).join(' ')} ...` }} />}
                                     </div>
-                                    <Button href={uri} variant="light">
+                                    <Button href={href} variant="light">
                                         Read more
                                     </Button>
                                 </div>
