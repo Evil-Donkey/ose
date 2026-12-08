@@ -24,6 +24,7 @@ const Header = ({ portal, meganavLinks = {}, meganavData = {}, fixed }) => {
         { label: 'Portfolio', href: '/portfolio' },
         { label: 'Stories', href: '/stories' },
         { label: 'News', href: '/news' },
+        { label: 'Founder services', href: '/founder-services' },
         { label: 'Shareholder info', href: '/shareholder-information' }
     ];
 
