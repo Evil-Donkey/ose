@@ -31,7 +31,7 @@ function FeaturedMeta({
         <span
           className={`inline-block px-3 py-1 rounded-full text-xs font-medium uppercase tracking-wide ${
             isOverlay
-              ? "bg-lightblue-02 text-blue-02"
+              ? "bg-lightblue-02 text-white"
               : "bg-lightblue text-white"
           }`}
         >
@@ -122,7 +122,7 @@ export default function FeaturedCarousel({
                     <div className={`absolute inset-0 ${colour}`} />
                   )}
                   <div className="hidden md:block absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent" />
-                  <div className="hidden md:flex relative z-10 h-full items-end p-8 lg:p-14 max-w-3xl">
+                  <div className="hidden md:flex relative z-10 h-full p-8 lg:p-14 max-w-3xl">
                     <FeaturedMeta
                       category={category}
                       date={item.date}
