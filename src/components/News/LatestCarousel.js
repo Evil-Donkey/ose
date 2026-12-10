@@ -88,7 +88,7 @@ export default function LatestCarousel({
                   </div>
                   <div className="py-4 space-y-2">
                     {category && (
-                      <span className="inline-block bg-lightblue text-blue-02 px-2 py-1 rounded-full text-xs font-medium uppercase tracking-wide">
+                      <span className="inline-block bg-lightblue text-white px-2 py-1 rounded-full text-xs font-medium uppercase tracking-wide">
                         {category}
                       </span>
                     )}

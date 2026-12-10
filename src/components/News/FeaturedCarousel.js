@@ -67,6 +67,11 @@ function FeaturedMeta({
           {shortDescription}
         </p>
       )}
+      {isOverlay && (
+        <span className="inline-block bg-lightblue hover:bg-darkblue text-white text-sm lg:text-xs xl:text-base font-normal px-6 py-3 rounded-full shadow text-center transition-colors cursor-pointer w-max uppercase">
+          Read more
+        </span>
+      )}
     </div>
   );
 }
