@@ -15,6 +15,8 @@ import {
   getColourFallback,
 } from "./newsUtils";
 
+const stripTags = (html) => (html ? html.replace(/<[^>]+>/g, "") : "");
+
 function FeaturedMeta({
   category,
   date,
@@ -51,17 +53,18 @@ function FeaturedMeta({
           {formatDate(date)}
         </p>
       )}
-      <h3
-        className={`leading-tight ${
-          isOverlay
-            ? "text-3xl lg:text-5xl text-white"
-            : isDark
-              ? "text-2xl text-white"
-              : "text-2xl text-darkblue"
-        }`}
-      >
-        {title}
-      </h3>
+      {title && (
+        <h3
+          className={`leading-tight ${
+            isOverlay
+              ? "text-2xl lg:text-4xl text-white"
+              : isDark
+                ? "text-2xl text-white"
+                : "text-2xl text-darkblue"
+          }`}
+          dangerouslySetInnerHTML={{ __html: title }}
+        />
+      )}
       {shortDescription && isOverlay && (
         <p className="text-base lg:text-lg text-white/90 max-w-xl">
           {shortDescription}
@@ -111,7 +114,7 @@ export default function FeaturedCarousel({
                 target={target}
                 rel={target === "_blank" ? "noopener noreferrer" : undefined}
                 className="block group"
-                aria-label={`Read: ${item.title}`}
+                aria-label={`Read: ${stripTags(item.title)}`}
               >
                 <div className="relative aspect-3/2 md:aspect-video overflow-hidden rounded-2xl">
                   {image ? (
@@ -127,7 +130,7 @@ export default function FeaturedCarousel({
                     <div className={`absolute inset-0 ${colour}`} />
                   )}
                   <div className="hidden md:block absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent" />
-                  <div className="hidden md:flex relative z-10 h-full p-8 lg:p-14 max-w-3xl">
+                  <div className="hidden md:flex relative z-10 h-full p-8 lg:p-14 max-w-3xl xl:max-w-xl">
                     <FeaturedMeta
                       category={category}
                       date={item.date}
