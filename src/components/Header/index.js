@@ -22,6 +22,7 @@ const Header = ({ portal, meganavLinks = {}, meganavData = {}, fixed }) => {
 
     const topNavItems = [
         { label: 'Portfolio', href: '/portfolio' },
+        { label: 'Founder services', href: '/founder-services' },
         { label: 'News', href: '/news' },
         { label: 'Shareholder info', href: '/shareholder-information' }
     ];
@@ -52,7 +53,14 @@ const Header = ({ portal, meganavLinks = {}, meganavData = {}, fixed }) => {
             label: 'Who', 
             href: '/who',
             meganavHeading: 'Who<br/>we are',
-            meganavLinks: meganavLinks?.Who || [],
+            meganavLinks: [
+                ...(meganavLinks?.Who || []),
+                {
+                    sectionLabel: 'Careers',
+                    href: 'https://careers.oxfordscienceenterprises.com',
+                    external: true,
+                },
+            ],
             meganavPageLinks: meganavData?.Who?.pageLinks || null
         }
     ];
@@ -192,7 +200,12 @@ const Header = ({ portal, meganavLinks = {}, meganavData = {}, fixed }) => {
                                                 `}>
                                                     <div className={`${item.meganavPageLinks && item.meganavPageLinks.links && item.meganavPageLinks.links.length > 0 ? 'w-auto 2xl:w-1/2' : 'w-auto'}`}>
                                                         <ul className="space-y-3">
-                                                            {item.meganavLinks.map(({ sectionLabel }) => (
+                                                            {item.meganavLinks.map(({ sectionLabel, href, external }) => {
+                                                                const linkHref = external && href
+                                                                    ? href
+                                                                    : `${item.href}#${formatSectionLabel(sectionLabel)}`;
+
+                                                                return (
                                                                 <li key={formatSectionLabel(sectionLabel)} className="flex gap-2 items-start">
                                                                     <svg
                                                                         xmlns="http://www.w3.org/2000/svg"
@@ -211,14 +224,24 @@ const Header = ({ portal, meganavLinks = {}, meganavData = {}, fixed }) => {
                                                                             />
                                                                         </g>
                                                                     </svg>
-                                                                    <Link
-                                                                        href={`${item.href}#${formatSectionLabel(sectionLabel)}`}
-                                                                        className="hover:text-lightblue transition-colors text-sm 2xl:text-lg font-medium"
-                                                                    >
-                                                                        {sectionLabel}
-                                                                    </Link>
+                                                                    {external ? (
+                                                                        <a
+                                                                            href={linkHref}
+                                                                            className="hover:text-lightblue transition-colors text-sm 2xl:text-lg font-medium"
+                                                                        >
+                                                                            {sectionLabel}
+                                                                        </a>
+                                                                    ) : (
+                                                                        <Link
+                                                                            href={linkHref}
+                                                                            className="hover:text-lightblue transition-colors text-sm 2xl:text-lg font-medium"
+                                                                        >
+                                                                            {sectionLabel}
+                                                                        </Link>
+                                                                    )}
                                                                 </li>
-                                                            ))}
+                                                                );
+                                                            })}
                                                         </ul>
                                                     </div>
                                                     
