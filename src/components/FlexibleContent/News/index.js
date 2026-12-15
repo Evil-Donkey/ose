@@ -75,7 +75,7 @@ const News = ({ data }) => {
       <Link
         href={link}
         target={target}
-        className="news__card-image relative aspect-4/5 overflow-hidden rounded-4xl flex text-center items-end justify-center py-10 xl:px-18 group"
+        className="news__card-image relative aspect-3/2 overflow-hidden rounded-4xl flex text-center items-end justify-center py-10 xl:px-18 group"
         aria-label={ariaLabel}
       >
         <ResponsiveImage {...imageProps} />
