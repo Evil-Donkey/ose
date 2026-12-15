@@ -122,7 +122,6 @@ const Footer = ({ data }) => {
                             <h2 className="text-3xl md:mb-4">More</h2>
                             <ul>
                                 <li><Link href="/portfolio" className="hover:text-lightblue">Portfolio</Link></li>
-                                <li><Link href="/stories" className="hover:text-lightblue">Stories</Link></li>
                                 <li><Link href="/news" className="hover:text-lightblue">News</Link></li>
                                 <li><Link href="/contact" className="hover:text-lightblue">Contact</Link></li>
                                 <li><a href="https://careers.oxfordscienceenterprises.com" className="hover:text-lightblue">Careers</a></li>

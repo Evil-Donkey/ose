@@ -214,11 +214,13 @@ add_action('init', function() {
 });
 
 
-// stories custom post type
+// stories custom post type — kept registered for GraphQL / legacy relationships;
+// hidden from the admin menu (editors use unified News posts instead).
 add_post_type_support( 'stories', 'thumbnail' );
 add_action( 'init', function() {
   register_post_type( 'stories', [
      'show_ui' => true,
+     'show_in_menu' => false,
      'labels'  => [
          'name' => __( 'Stories', 'your-textdomain' ),
          'singular_name' => __( 'Stories', 'your-textdomain' ),
@@ -244,6 +246,7 @@ add_action('init', function() {
      'menu_name' => __( 'Stories Types', 'your-textdomain' ),
    ],
     'hierarchical' => true,
+   'show_ui' => false,
    'show_in_graphql' => true,
    'graphql_single_name' => 'storiesType',
    'graphql_plural_name' => 'storiesTypes',
@@ -258,6 +261,7 @@ add_action('init', function() {
      'menu_name' => __( 'Stories Sector', 'your-textdomain' ),
    ],
     'hierarchical' => true,
+   'show_ui' => false,
    'show_in_graphql' => true,
    'graphql_single_name' => 'storiesSector',
    'graphql_plural_name' => 'storiesSectors',
@@ -412,25 +416,7 @@ add_action( 'graphql_register_types', function() {
 });
 
 
-// Add the field in the Edit Term screen - Stories Type
-add_action('stories-type_edit_form_fields', function($term) {
-   $value = get_term_meta($term->term_id, 'stories_custom_order', true);
-   ?>
-   <tr class="form-field">
-       <th scope="row"><label for="stories_custom_order">Custom Order</label></th>
-       <td>
-           <input name="stories_custom_order" id="stories_custom_order" type="number" value="<?php echo esc_attr($value); ?>" />
-           <p class="description">Set a numeric value for custom order.</p>
-       </td>
-   </tr>
-   <?php
-});
-// Save the value
-add_action('edited_stories-type', function($term_id) {
-   if (isset($_POST['stories_custom_order'])) {
-       update_term_meta($term_id, 'stories_custom_order', intval($_POST['stories_custom_order']));
-   }
-});
+// Stories Type custom order (GraphQL only; taxonomy UI is hidden)
 add_action( 'graphql_register_types', function() {
  register_graphql_field( 'storiesType', 'customOrder', [
    'type' => 'Int',
@@ -567,10 +553,11 @@ add_action('save_post_portfolio', function($post_id) {
 });
 
 
-// Portfolio News custom post type
+// Portfolio News CPT — registered for GraphQL / legacy data; hidden from admin menu.
 add_action( 'init', function() {
   register_post_type( 'portfolio-news', [
      'show_ui' => true,
+     'show_in_menu' => false,
      'labels'  => [
          'name' => __( 'Portfolio News', 'your-textdomain' ),
          'singular_name' => __( 'Portfolio News', 'your-textdomain' ),
@@ -586,7 +573,6 @@ add_action( 'init', function() {
   ] );
 } );
 
-// portfolio categories
 add_action('init', function() {
  register_taxonomy( 'portfolio-news-category', 'portfolio-news', [
    'labels'  => [
@@ -595,15 +581,12 @@ add_action('init', function() {
      'menu_name' => __( 'Portfolio News Categories', 'your-textdomain' ),
    ],
     'hierarchical' => true,
+   'show_ui' => false,
    'show_in_graphql' => true,
    'graphql_single_name' => 'portfolioNewsCategory',
    'graphql_plural_name' => 'portfolioNewsCategories',
  ]);
 });
-
-
-
-
 
 
 // Add custom columns to the Team post type
@@ -1838,3 +1821,275 @@ add_action('parse_request', function($wp) {
         wp_die('Access denied. Files in this directory are protected and cannot be accessed directly.', 'Forbidden', ['response' => 403]);
     }
 }, 1); // Priority 1 to run early
+
+// =============================================================================
+// Unified News model (core post + news-sector + is_story / featured flags)
+// Legacy stories + portfolio-news CPTs stay registered (GraphQL / relationships)
+// but are hidden from the admin menu — editors use News posts.
+// =============================================================================
+
+// Relabel core Posts as News in admin
+add_action( 'init', function() {
+	global $wp_post_types;
+	if ( empty( $wp_post_types['post'] ) ) {
+		return;
+	}
+	$labels = &$wp_post_types['post']->labels;
+	$labels->name               = 'News';
+	$labels->singular_name      = 'News';
+	$labels->add_new            = 'Add News';
+	$labels->add_new_item       = 'Add News';
+	$labels->edit_item          = 'Edit News';
+	$labels->new_item           = 'News';
+	$labels->view_item          = 'View News';
+	$labels->search_items       = 'Search News';
+	$labels->not_found          = 'No news found';
+	$labels->not_found_in_trash = 'No news found in Trash';
+	$labels->all_items          = 'All News';
+	$labels->menu_name          = 'News';
+	$labels->name_admin_bar     = 'News';
+}, 20 );
+
+// News sectors taxonomy on core post
+add_action( 'init', function() {
+	register_taxonomy( 'news-sector', 'post', [
+		'labels' => [
+			'name'          => __( 'Sectors', 'your-textdomain' ),
+			'singular_name' => __( 'Sector', 'your-textdomain' ),
+			'menu_name'     => __( 'Sectors', 'your-textdomain' ),
+		],
+		'hierarchical'       => true,
+		'public'             => true,
+		'show_ui'            => true,
+		'show_admin_column'  => true,
+		'show_in_rest'       => true,
+		'show_in_graphql'    => true,
+		'graphql_single_name'=> 'newsSector',
+		'graphql_plural_name'=> 'newsSectors',
+	] );
+} );
+
+// Seed the four sector terms (idempotent)
+add_action( 'init', function() {
+	$sectors = [ 'Deep Tech', 'HealthTech', 'Life Sciences', 'OSE' ];
+	foreach ( $sectors as $name ) {
+		if ( ! term_exists( $name, 'news-sector' ) ) {
+			wp_insert_term( $name, 'news-sector' );
+		}
+	}
+}, 30 );
+
+// Seed the five primary news categories (idempotent)
+add_action( 'init', function() {
+	$cats = [
+		'OSE News',
+		'Portfolio News',
+		'Ecosystem News',
+		'Spotlight',
+		'Thought Leadership',
+	];
+	foreach ( $cats as $name ) {
+		if ( ! term_exists( $name, 'category' ) ) {
+			wp_insert_term( $name, 'category' );
+		}
+	}
+}, 30 );
+
+// ACF: is_story + featured on News (post)
+add_action( 'acf/init', function() {
+	if ( ! function_exists( 'acf_add_local_field_group' ) ) {
+		return;
+	}
+	acf_add_local_field_group( [
+		'key'    => 'group_ose_news_flags',
+		'title'  => 'News flags',
+		'fields' => [
+			[
+				'key'           => 'field_ose_is_story',
+				'label'         => 'Story',
+				'name'          => 'is_story',
+				'type'          => 'true_false',
+				'instructions'  => 'Mark as a Story (uses the Stories single layout and Stories carousels on /news).',
+				'ui'            => 1,
+				'default_value' => 0,
+				'show_in_graphql' => true,
+				'graphql_field_name' => 'isStory',
+			],
+			[
+				'key'           => 'field_ose_featured',
+				'label'         => 'Featured',
+				'name'          => 'featured',
+				'type'          => 'true_false',
+				'instructions'  => 'Show in the Featured News or Featured Stories carousel (depending on the Story flag).',
+				'ui'            => 1,
+				'default_value' => 0,
+				'show_in_graphql' => true,
+				'graphql_field_name' => 'featured',
+			],
+		],
+		'location' => [
+			[
+				[
+					'param'    => 'post_type',
+					'operator' => '==',
+					'value'    => 'post',
+				],
+			],
+		],
+		'show_in_graphql'   => true,
+		'graphql_field_name'=> 'newsFlags',
+	] );
+} );
+
+// Fallback GraphQL fields on Post (works even if ACF GraphQL naming differs)
+add_action( 'graphql_register_types', function() {
+	$bool_resolve = function( $post, $meta_key ) {
+		$post_id = is_object( $post ) && isset( $post->databaseId )
+			? (int) $post->databaseId
+			: ( is_object( $post ) && isset( $post->ID ) ? (int) $post->ID : 0 );
+		if ( ! $post_id ) {
+			return false;
+		}
+		if ( function_exists( 'get_field' ) ) {
+			return (bool) get_field( $meta_key, $post_id );
+		}
+		return (bool) get_post_meta( $post_id, $meta_key, true );
+	};
+
+	register_graphql_field( 'Post', 'isStory', [
+		'type'        => 'Boolean',
+		'description' => 'Whether this news item is treated as a Story.',
+		'resolve'     => function( $post ) use ( $bool_resolve ) {
+			return $bool_resolve( $post, 'is_story' );
+		},
+	] );
+
+	register_graphql_field( 'Post', 'isFeatured', [
+		'type'        => 'Boolean',
+		'description' => 'Whether this news item is featured on the News hub.',
+		'resolve'     => function( $post ) use ( $bool_resolve ) {
+			return $bool_resolve( $post, 'featured' );
+		},
+	] );
+} );
+
+// Admin columns for Story / Featured
+add_filter( 'manage_post_posts_columns', function( $columns ) {
+	$columns['ose_is_story']  = 'Story';
+	$columns['ose_featured']  = 'Featured';
+	return $columns;
+} );
+
+add_action( 'manage_post_posts_custom_column', function( $column, $post_id ) {
+	if ( $column === 'ose_is_story' ) {
+		echo get_field( 'is_story', $post_id ) ? 'Yes' : '—';
+	}
+	if ( $column === 'ose_featured' ) {
+		echo get_field( 'featured', $post_id ) ? 'Yes' : '—';
+	}
+}, 10, 2 );
+
+// Raise WPGraphQL connection cap (default 100). News hub paginates in Next as
+// well, but a higher ceiling reduces round-trips.
+add_filter( 'graphql_connection_max_query_amount', function() {
+	return 1000;
+} );
+
+/**
+ * Map a legacy stories / portfolio-news post ID to its migrated core post.
+ *
+ * @param int $legacy_id
+ * @return int|null Migrated post ID or null.
+ */
+function ose_migrated_post_id_for_legacy( $legacy_id ) {
+	$legacy_id = (int) $legacy_id;
+	if ( $legacy_id <= 0 ) {
+		return null;
+	}
+
+	$post = get_post( $legacy_id );
+	if ( $post && $post->post_type === 'post' ) {
+		return $legacy_id;
+	}
+
+	foreach ( [ 'stories:' . $legacy_id, 'portfolio-news:' . $legacy_id ] as $meta_value ) {
+		$found = get_posts(
+			[
+				'post_type'              => 'post',
+				'post_status'            => 'any',
+				'posts_per_page'         => 1,
+				'fields'                 => 'ids',
+				'no_found_rows'          => true,
+				'update_post_meta_cache' => false,
+				'update_post_term_cache' => false,
+				'meta_key'               => 'migrated_from',
+				'meta_value'             => $meta_value,
+			]
+		);
+		if ( ! empty( $found[0] ) ) {
+			return (int) $found[0];
+		}
+	}
+
+	return null;
+}
+
+/**
+ * Prefer migrated News posts in ACF relationships when available; otherwise
+ * keep the original value (legacy CPT rows still resolve while registered).
+ *
+ * @param mixed $value
+ * @param bool  $as_objects
+ * @return mixed
+ */
+function ose_remap_legacy_relationship_value( $value, $as_objects = false ) {
+	if ( ! is_array( $value ) || ! $value ) {
+		return $value;
+	}
+
+	$out = [];
+	foreach ( $value as $item ) {
+		$is_object = is_object( $item ) && isset( $item->ID );
+		$id        = $is_object ? (int) $item->ID : (int) $item;
+		if ( $id <= 0 ) {
+			$out[] = $item;
+			continue;
+		}
+
+		$mapped = ose_migrated_post_id_for_legacy( $id );
+		if ( ! $mapped || $mapped === $id ) {
+			$out[] = $item;
+			continue;
+		}
+
+		if ( $as_objects ) {
+			$post  = get_post( $mapped );
+			$out[] = $post ? $post : $item;
+		} else {
+			$out[] = $mapped;
+		}
+	}
+
+	return $out;
+}
+
+add_filter( 'acf/load_value/type=relationship', function( $value ) {
+	return ose_remap_legacy_relationship_value( $value, false );
+}, 20 );
+
+add_filter( 'acf/format_value/type=relationship', function( $value ) {
+	return ose_remap_legacy_relationship_value( $value, true );
+}, 20 );
+
+// Allow Story ACF field groups (flexible content, card excerpt, mobile image)
+// to appear on unified News posts so GraphQL `story { … }` resolves on Post.
+add_filter( 'acf/location/rule_match/post_type', function( $match, $rule, $screen ) {
+	if ( empty( $screen['post_type'] ) || $screen['post_type'] !== 'post' ) {
+		return $match;
+	}
+	// When a group targets stories, also match post (is_story editors use News)
+	if ( isset( $rule['value'] ) && $rule['value'] === 'stories' && $rule['operator'] === '==' ) {
+		return true;
+	}
+	return $match;
+}, 20, 3 );

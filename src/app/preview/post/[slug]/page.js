@@ -1,5 +1,5 @@
 import { draftMode } from "next/headers";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import getNewsBySlug from "@/lib/getNewsBySlug";
 import Container from "@/components/Container";
 import HeaderServer from "@/components/Header/HeaderServer";
@@ -17,6 +17,10 @@ export default async function NewsPreviewPage({ params }) {
   const item = await getNewsBySlug(slug);
 
   if (!item) notFound();
+
+  if (item.isStory) {
+    redirect(`/preview/story/${item.slug}`);
+  }
 
   const { title, content, featuredImage, categories, date } = item;
 

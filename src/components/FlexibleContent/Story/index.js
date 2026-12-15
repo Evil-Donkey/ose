@@ -13,19 +13,20 @@ import { proxyImageUrl } from '@/lib/proxyImage';
 gsap.registerPlugin(ScrollTrigger);
 
 const Story = ({ data }) => {
-
-    const { content, title, story, featuredImage, uri, sectionLabel } = data.story;
-    const backgroundImage = featuredImage?.node?.mediaItemUrl || null;
-    const { author, quote, quoteImage, secondCopyBlock } = story;
-
     const titleRef = useRef(null);
     const mainTitleRef = useRef(null);
     const copyRef = useRef([]);
     const imageRef = useRef(null);
 
-
+    const storyNode = data?.story;
+    const { content, title, story, featuredImage, uri, slug, sectionLabel } = storyNode || {};
+    const backgroundImage = featuredImage?.node?.mediaItemUrl || null;
+    const { author, quote, quoteImage, secondCopyBlock } = story || {};
+    const storyHref = slug ? `/stories/${slug}` : uri || "/news";
 
     useEffect(() => {
+        if (!storyNode) return undefined;
+
         const titleTl = gsap.timeline();
         titleTl.to(imageRef.current, {
             scale: 1,
@@ -87,7 +88,9 @@ const Story = ({ data }) => {
         return () => {
             ScrollTrigger.getAll().forEach(trigger => trigger.kill());
         };
-    }, []);
+    }, [storyNode]);
+
+    if (!storyNode) return null;
 
     // Function to truncate HTML content to 120 words while preserving HTML tags
     const truncateHTML = (html, wordLimit = 120) => {
@@ -171,7 +174,7 @@ const Story = ({ data }) => {
                         {content &&
                             <div ref={el => copyRef.current[1] = el} className="w-full lg:w-1/2 xl:pe-20 flex flex-col gap-10 opacity-0 translate-y-20 transition-all duration-1000">
                                 <div className="text-base 2xl:text-lg flex flex-col gap-5" dangerouslySetInnerHTML={{ __html: secondCopyBlock || displayContent }} />
-                                <Link href={uri} className="hidden lg:flex font-medium text-base 2xl:text-lg text-lightblue uppercase hover:underline">Read full story</Link>
+                                <Link href={storyHref} className="hidden lg:flex font-medium text-base 2xl:text-lg text-lightblue uppercase hover:underline">Read full story</Link>
                             </div>
                         }
                         {quote &&
@@ -202,7 +205,7 @@ const Story = ({ data }) => {
                     </div>
 
                     <div ref={el => copyRef.current[2] = el} className="flex justify-center mt-16 opacity-0 translate-y-20 transition-all duration-1000">
-                        <Button href="/stories">See all stories</Button>
+                        <Button href="/news">See all stories</Button>
                     </div>
                 </Container>
             </div>

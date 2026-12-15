@@ -73,6 +73,8 @@ export function resolveContentType(upstreamContentType, imageUrl) {
 export function getAllowedImageHosts(env = process.env) {
   return [
     "oxfordscienceenterprises-cms.com",
+    "ose.clientapproval2.co.uk",
+    "clientapproval2.co.uk",
     env.NEXT_PUBLIC_WORDPRESS_ENDPOINT,
     env.NEXT_PUBLIC_WORDPRESS_URL,
   ]

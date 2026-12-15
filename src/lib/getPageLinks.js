@@ -21,11 +21,12 @@ const PAGE_LINKS_QUERY = `
               slug
               uri
             }
-            ... on Story {
+            ... on Post {
               id
               link
               slug
               uri
+              isStory
             }
           }
         }

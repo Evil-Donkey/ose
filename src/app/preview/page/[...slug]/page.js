@@ -22,7 +22,7 @@ import ContactPageView from "@/app/contact/ContactPageView";
 import ShareholderContactFormPageView from "@/app/shareholder-contact-form/ShareholderContactFormPageView";
 import CoinvestorsContactFormPageView from "@/app/coinvestors-contact-form/CoinvestorsContactFormPageView";
 import SustainabilityPageView from "@/app/sustainability/SustainabilityPageView";
-import StoriesPageView from "@/app/stories/StoriesPageView";
+import NewsPageView from "@/app/news/NewsPageView";
 import UncoverPageView from "@/app/uncover/UncoverPageView";
 import ShareholderPortalSignupView from "@/app/shareholder-information-signup/ShareholderPortalSignupView";
 import FounderServicesPageView from "@/app/founder-services/FounderServicesPageView";
@@ -81,7 +81,9 @@ const CUSTOM_PREVIEW_BY_DATABASE_ID = {
   3366: ShareholderContactFormPageView,
   3487: CoinvestorsContactFormPageView,
   1586: SustainabilityPageView,
-  1254: StoriesPageView,
+  // Legacy Stories archive page — preview the unified News hub
+  1254: NewsPageView,
+  1573: NewsPageView,
   1704: UncoverPageView,
   4577: FounderServicesPageView,
 };

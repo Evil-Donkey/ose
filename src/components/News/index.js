@@ -1,224 +1,165 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
-import { usePathname } from "next/navigation";
-import Image from "next/image";
-import Link from "next/link";
+import { useMemo } from "react";
 import Container from "@/components/Container";
-import { formatDate } from "@/lib/formatDate";
+import FeaturedCarousel from "./FeaturedCarousel";
+import LatestCarousel from "./LatestCarousel";
+import AllPosts from "./AllPosts";
+import { sortByDateDesc } from "./newsUtils";
 
-const News = ({ newsItems, newsCategories }) => {
-    const pathname = usePathname();
-  const [selectedCategory, setSelectedCategory] = useState(null);
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const dropdownRef = useRef(null);
+function scrollToAllPosts() {
+  const el = document.getElementById("all-posts");
+  if (el) {
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
 
-  const handleCategoryClick = (category) => {
-    setSelectedCategory(category);
-    setIsDropdownOpen(false);
-  };
-
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-        setIsDropdownOpen(false);
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, []);
-
-  // Filter news items based on selected category
-  const filteredNewsItems = selectedCategory 
-    ? newsItems.filter(item => 
-        item.categories?.nodes?.some(cat => cat.slug === selectedCategory)
-      )
-    : newsItems;
-
-  // Get the first item for hero section
-  const heroItem = filteredNewsItems[0];
-  const gridItems = filteredNewsItems.slice(1);
-
-  // Get category name for display
-  const getCategoryName = (item) => {
-    return item.categories?.nodes?.[0]?.name || 'News';
-  };
+function SectionHeader({
+  title,
+  showSeeAll,
+  theme = "dark",
+  headingId,
+  size = "large",
+}) {
+  const isLight = theme === "light";
+  const sizeClass =
+    size === "large"
+      ? "text-2xl sm:text-3xl md:text-[2.9rem]/15 2xl:text-[4rem]/20"
+      : "text-xl sm:text-2xl md:text-3xl 2xl:text-[2.5rem]/12";
 
   return (
-    <div className="bg-cover bg-center bg-[url('/gradient.png')] text-white pt-16 relative min-h-screen">
-      <Container className="py-40 2xl:pt-50 relative z-10">
-        <div className="flex flex-col lg:flex-row gap-8 justify-between items-center mb-12">
-            <div className="flex items-center gap-8">
-              <Link href="/news" className={`text-2xl lg:text-3xl ${pathname === '/news' ? 'text-lightblue' : 'text-white'}`}>OSE News</Link>
-              <Link href="/portfolio-news" className={`text-2xl lg:text-3xl ${pathname === '/portfolio-news' ? 'text-lightblue' : 'text-white'}`}>Portfolio News</Link>
-            </div>
-            {/* Category Filter Dropdown */}
-            <div className="flex items-center" ref={dropdownRef}>
-            <label className="text-white mr-4 font-medium">Filter by Type:</label>
-            <div className="relative">
-                <button
-                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                className="bg-white text-gray-800 px-4 py-2 rounded-md border border-gray-300 flex items-center justify-between min-w-[200px] hover:bg-gray-50 transition-colors"
-                >
-                <span className="text-sm">
-                    {selectedCategory === null 
-                    ? 'Show All' 
-                    : newsCategories.find(cat => cat.slug === selectedCategory)?.name || 'Show All'
-                    }
-                </span>
-                <svg 
-                    className={`w-4 h-4 ml-2 transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`} 
-                    fill="none" 
-                    stroke="currentColor" 
-                    viewBox="0 0 24 24"
-                >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                </svg>
-                </button>
-                
-                {isDropdownOpen && (
-                <div className="absolute top-full left-0 mt-1 bg-gray-100 border border-gray-300 rounded-md shadow-lg z-50 min-w-[200px]">
-                    <button
-                    onClick={() => handleCategoryClick(null)}
-                    className="w-full text-left px-4 py-2 text-sm text-gray-800 hover:bg-gray-200 transition-colors"
-                    >
-                    Show All
-                    </button>
-                    {newsCategories
-                    .filter(category => category.slug !== 'uncategorized')
-                    .map((category) => (
-                        <button
-                        key={category.slug}
-                        onClick={() => handleCategoryClick(category.slug)}
-                        className="w-full text-left px-4 py-2 text-sm text-gray-800 hover:bg-gray-200 transition-colors"
-                        >
-                        {category.name}
-                        </button>
-                    ))}
-                </div>
-                )}
-            </div>
-            </div>
-        </div>
+    <div className="flex items-end justify-between gap-4 mb-6">
+      <h2
+        id={headingId}
+        className={`${sizeClass} tracking-tight font-medium ${
+          isLight ? "text-darkblue" : "text-white"
+        }`}
+      >
+        {title}
+      </h2>
+      {showSeeAll && (
+        <button
+          type="button"
+          onClick={scrollToAllPosts}
+          className={`text-sm font-medium uppercase tracking-wide underline underline-offset-4 cursor-pointer shrink-0 pb-1 ${
+            isLight
+              ? "text-darkblue hover:text-lightblue"
+              : "text-white hover:text-lightblue"
+          }`}
+        >
+          See all
+        </button>
+      )}
+    </div>
+  );
+}
 
-        {/* Hero Section - First News Item */}
-        {heroItem && (
-          <div className="mb-16">
-            <Link href={heroItem.news?.externalUrl || `/news/${heroItem.slug}`} className="block group" target={heroItem.news?.externalUrl ? "_blank" : "_self"} aria-label={`Read news article: ${heroItem.title}`}>
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-8">
-                {/* Image Section */}
-                <div className="relative h-80 lg:h-full min-h-[470px] rounded-xl overflow-hidden">
-                  {heroItem.news?.thumbnailImage?.mediaItemUrl || heroItem.featuredImage?.node?.mediaItemUrl ? (
-                    <Image
-                      src={heroItem.news?.thumbnailImage?.mediaItemUrl || heroItem.featuredImage.node.mediaItemUrl}
-                      alt={ heroItem.news?.thumbnailImage?.altText || heroItem.featuredImage.node.altText || heroItem.title}
-                      fill
-                      className="object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                  ) : (
-                    <div className="w-full h-full bg-gray-600 flex items-center justify-center">
-                      <span className="text-gray-400">No Image</span>
-                    </div>
-                  )}
-                </div>
+const News = ({ newsItems = [], newsCategories = [], newsSectors = [] }) => {
+  const sorted = useMemo(() => sortByDateDesc(newsItems), [newsItems]);
 
-                {/* Content Section */}
-                <div className="lg:px-12 flex flex-col">
-                  <div className="space-y-4">
-                    {/* Category Tag */}
-                    <span className="inline-block bg-lightblue-02 text-blue-02 px-3 py-1 rounded-full text-xs font-medium uppercase tracking-wide">
-                      {getCategoryName(heroItem)}
-                    </span>
+  const newsOnly = useMemo(
+    () => sorted.filter((item) => !item.isStory),
+    [sorted]
+  );
+  const storiesOnly = useMemo(
+    () => sorted.filter((item) => item.isStory),
+    [sorted]
+  );
 
-                    {/* Date */}
-                    <p className="text-white text-sm font-medium">
-                      {formatDate(heroItem.date)}
-                    </p>
+  const featuredNews = useMemo(
+    () => newsOnly.filter((item) => item.isFeatured),
+    [newsOnly]
+  );
+  const featuredStories = useMemo(
+    () => storiesOnly.filter((item) => item.isFeatured),
+    [storiesOnly]
+  );
 
-                    {/* Title */}
-                    <h1 className="text-2xl lg:text-3xl xl:text-4xl leading-tight">
-                      {heroItem.title}
-                    </h1>
+  const latestNews = useMemo(() => newsOnly.slice(0, 10), [newsOnly]);
+  const latestStories = useMemo(() => storiesOnly.slice(0, 10), [storiesOnly]);
 
-                    {/* Short Description */}
-                    {heroItem.news?.shortDescription && (
-                      <p className="text-white text-base leading-relaxed">
-                        {heroItem.news.shortDescription}
-                      </p>
-                    )}
-                  </div>
-                </div>
+  const hasNewsBand = featuredNews.length > 0 || latestNews.length > 0;
+
+  return (
+    <div className="bg-cover bg-center bg-[url('/gradient.png')] text-white relative min-h-screen pt-36 lg:pt-44 2xl:pt-52">
+      {hasNewsBand && (
+        <section
+          className="bg-white text-blue-02"
+          aria-labelledby="featured-news-heading"
+        >
+          <Container className="py-12 lg:py-16 2xl:py-20 relative z-10 space-y-16 lg:space-y-24">
+            {featuredNews.length > 0 && (
+              <div>
+                <SectionHeader
+                  title="Featured news"
+                  showSeeAll
+                  theme="light"
+                  headingId="featured-news-heading"
+                />
+                <FeaturedCarousel items={featuredNews} />
               </div>
-            </Link>
-          </div>
-        )}
+            )}
+            {latestNews.length > 0 && (
+              <div>
+                <SectionHeader
+                  title="Latest news"
+                  showSeeAll
+                  theme="light"
+                  size="small"
+                  headingId={
+                    featuredNews.length === 0
+                      ? "featured-news-heading"
+                      : "latest-news-heading"
+                  }
+                />
+                <LatestCarousel items={latestNews} theme="light" />
+              </div>
+            )}
+          </Container>
+        </section>
+      )}
 
-        {/* Grid Section - Remaining News Items */}
-        {gridItems.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {gridItems.map((item, index) => (
-              <Link 
-                key={item.databaseId || index} 
-                href={item.news?.externalUrl || `/news/${item.slug}`} 
-                className="block group"
-                target={item.news?.externalUrl ? "_blank" : "_self"}
-                aria-label={`Read news article: ${item.title}`}
-              >
-                <div className="transition-all duration-300 hover:-translate-y-1">
-                  {/* Image */}
-                  <div className="relative aspect-4/5 rounded-xl overflow-hidden">
-                    {item.news?.thumbnailImage?.mediaItemUrl || item.featuredImage?.node?.mediaItemUrl ? (
-                      <Image
-                        src={item.news?.thumbnailImage?.mediaItemUrl || item.featuredImage.node.mediaItemUrl}
-                        alt={item.news?.thumbnailImage?.altText || item.featuredImage.node.altText || item.title}
-                        fill
-                        className="object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
-                    ) : (
-                      <div className="w-full h-full bg-gray-600 flex items-center justify-center">
-                        <span className="text-gray-400 text-sm">No Image</span>
-                      </div>
-                    )}
-                  </div>
+      {(featuredStories.length > 0 || latestStories.length > 0) && (
+        <section
+          id="stories"
+          className="scroll-mt-28 bg-cover bg-center bg-[url('/mobile-gradient.jpg')] lg:bg-[url('/desktop-gradient.jpg')] text-white"
+          aria-labelledby="featured-stories-heading"
+        >
+          <Container className="py-24 lg:py-32 relative z-10 space-y-16 lg:space-y-24">
+            {featuredStories.length > 0 && (
+              <div className="mb-16">
+                <SectionHeader
+                  title="Featured stories"
+                  showSeeAll
+                  headingId="featured-stories-heading"
+                />
+                <FeaturedCarousel items={featuredStories} theme="dark" />
+              </div>
+            )}
+            {latestStories.length > 0 && (
+              <div>
+                <SectionHeader
+                  title="Latest stories"
+                  showSeeAll
+                  size="small"
+                  headingId={
+                    featuredStories.length === 0
+                      ? "featured-stories-heading"
+                      : "latest-stories-heading"
+                  }
+                />
+                <LatestCarousel items={latestStories} />
+              </div>
+            )}
+          </Container>
+        </section>
+      )}
 
-                  {/* Content */}
-                  <div className="py-4">
-                    <div className="space-y-2">
-                      {/* Category Tag */}
-                      <span className="inline-block bg-lightblue text-blue-02 px-2 py-1 rounded-full text-xs font-medium uppercase tracking-wide">
-                        {getCategoryName(item)}
-                      </span>
-
-                      {/* Date */}
-                      <p className="text-white text-xs font-medium">
-                        {formatDate(item.date)}
-                      </p>
-
-                      {/* Title */}
-                      <h3 className="text-white text-sm leading-tight overflow-hidden">
-                        {item.title}
-                      </h3>
-                    </div>
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        )}
-
-        {/* No Results Message */}
-        {filteredNewsItems.length === 0 && (
-          <div className="text-center py-20">
-            <p className="text-white text-lg">
-              No news items found for the selected category.
-            </p>
-          </div>
-        )}
-      </Container>
+      <AllPosts
+        items={sorted}
+        categories={newsCategories}
+        sectors={newsSectors}
+      />
     </div>
   );
 };

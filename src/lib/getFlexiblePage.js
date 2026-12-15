@@ -262,8 +262,36 @@ const FLEXIBLE_CONTENT_QUERY = `
             fieldGroupName
             sectionLabel
             story {
+              ... on Post {
+                id
+                slug
+                content(format: RENDERED)
+                title(format: RENDERED)
+                uri
+                isStory
+                featuredImage {
+                  node {
+                    mediaItemUrl
+                  }
+                }
+                story {
+                  secondCopyBlock
+                  author
+                  quote
+                  quoteImage {
+                    mediaItemUrl
+                    mediaDetails {
+                      height
+                      width
+                    }
+                    altText
+                    caption
+                  }
+                }
+              }
               ... on Story {
                 id
+                slug
                 content(format: RENDERED)
                 title(format: RENDERED)
                 uri
@@ -306,10 +334,13 @@ const FLEXIBLE_CONTENT_QUERY = `
                 link
                 uri
               }
-              ... on Story {
+              ... on Post {
+                __typename
                 id
                 link
                 uri
+                slug
+                isStory
               }
             }
             heading
@@ -339,8 +370,28 @@ const FLEXIBLE_CONTENT_QUERY = `
             fieldGroupName
             sectionLabel
             stories {
+              ... on Post {
+                id
+                slug
+                content(format: RENDERED)
+                title(format: RENDERED)
+                link
+                uri
+                isStory
+                featuredImage {
+                  node {
+                    altText
+                    caption
+                    mediaItemUrl
+                  }
+                }
+                story {
+                  cardExcerpt
+                }
+              }
               ... on Story {
                 id
+                slug
                 content(format: RENDERED)
                 title(format: RENDERED)
                 link
@@ -368,7 +419,9 @@ const FLEXIBLE_CONTENT_QUERY = `
                 date
                 link
                 uri
+                slug
                 title(format: RENDERED)
+                isStory
                 news {
                   externalUrl
                 }
@@ -379,33 +432,7 @@ const FLEXIBLE_CONTENT_QUERY = `
                     mediaItemUrl
                   }
                 }
-              }
-              ... on Story {
-                __typename
-                id
-                title(format: RENDERED)
-                link
-                uri
-                slug
-                featuredImage {
-                  node {
-                    altText
-                    caption
-                    mediaItemUrl
-                  }
-                }
-              }
-              ... on PortfolioNewsItem {
-                __typename
-                id
-                databaseId
-                date
-                title(format: RENDERED)
-                portfolioNews {
-                  hashtag
-                  url
-                }
-                portfolioNewsCategories {
+                categories {
                   nodes {
                     id
                     name

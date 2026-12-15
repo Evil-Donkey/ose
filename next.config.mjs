@@ -22,6 +22,16 @@ const nextConfig = {
                 hostname: "**.oxfordscienceenterprises-cms.test",
                 port: "",
             },
+            {
+                protocol: "https",
+                hostname: "ose.clientapproval2.co.uk",
+                port: "",
+            },
+            {
+                protocol: "https",
+                hostname: "**.clientapproval2.co.uk",
+                port: "",
+            },
         ],
         minimumCacheTTL: 31536000,
         formats: ['image/avif', 'image/webp'],
@@ -268,6 +278,10 @@ const nextConfig = {
             { source: "/sector/health-tech", destination: "https://www.oxfordscienceenterprises.com/health-tech", permanent: true },
             { source: "/talent", destination: "https://www.oxfordscienceenterprises.com/who", permanent: true },
             { source: "/submit-an-idea", destination: "https://www.oxfordscienceenterprises.com/form", permanent: true },
+            // Unified News hub — old archives
+            { source: "/portfolio-news", destination: "/news", permanent: true },
+            { source: "/portfolio-news/:path*", destination: "/news", permanent: true },
+            { source: "/stories", destination: "/news", permanent: true },
         ]
     }
 };

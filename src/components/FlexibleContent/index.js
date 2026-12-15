@@ -110,13 +110,22 @@ const PageFlexibleContent = memo(({ data, onPopupOpen, onVideoPopupOpen, title, 
         if (fieldGroupName === "Page_Flexiblecontent_FlexibleContent_Team") {
             flexibleContentArray.push(<Team data={item} index={i} key={i.toString()} teamData={teamData} />);
         }
-        if (fieldGroupName === "Story_Story_FlexibleContent_CopyBlock") {
+        if (
+            fieldGroupName === "Story_Story_FlexibleContent_CopyBlock" ||
+            fieldGroupName === "Post_Story_FlexibleContent_CopyBlock"
+        ) {
             flexibleContentArray.push(<StoryCopy data={item} index={i} key={i.toString()} />);
         }
-        if (fieldGroupName === "Story_Story_FlexibleContent_ImageBlock") {
+        if (
+            fieldGroupName === "Story_Story_FlexibleContent_ImageBlock" ||
+            fieldGroupName === "Post_Story_FlexibleContent_ImageBlock"
+        ) {
             flexibleContentArray.push(<StoryImage data={item} index={i} key={i.toString()} />);
         }
-        if (fieldGroupName === "Story_Story_FlexibleContent_QuoteBlock") {
+        if (
+            fieldGroupName === "Story_Story_FlexibleContent_QuoteBlock" ||
+            fieldGroupName === "Post_Story_FlexibleContent_QuoteBlock"
+        ) {
             flexibleContentArray.push(<StoryQuote data={item} index={i} key={i.toString()} />);
         }
         if (fieldGroupName === "Page_Flexiblecontent_FlexibleContent_ExampleProjects") {

@@ -162,7 +162,16 @@ const OneColumnCopyAlternate = ({ data }) => {
                             {ctaLabel && 
                                 <div ref={el => contentRef.current[3] = el} className="mt-5 flex opacity-0 translate-y-5">
                                     <Button 
-                                        href={ctaLink.uri} 
+                                        href={(() => {
+                                          if (!ctaLink) return "#";
+                                          // Prefer Next routes for Posts once isStory exists on schema;
+                                          // until then use WP uri/link for Post CTAs.
+                                          if (ctaLink.__typename === "Post" && ctaLink.slug) {
+                                            if (ctaLink.isStory === true) return `/stories/${ctaLink.slug}`;
+                                            if (ctaLink.isStory === false) return `/news/${ctaLink.slug}`;
+                                          }
+                                          return ctaLink.uri || ctaLink.link || (ctaLink.slug ? `/news/${ctaLink.slug}` : "#");
+                                        })()}
                                         variant="light"
                                         >
                                         {ctaLabel}

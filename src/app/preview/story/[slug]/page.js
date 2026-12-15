@@ -27,6 +27,9 @@ export default async function StoryPreviewPage({ params }) {
   const flexibleContent = story.story?.flexibleContent || [];
   const backgroundImage = story.featuredImage?.node?.mediaItemUrl;
   const backgroundImageMobile = story.mobileFeaturedImage?.mobileFeaturedImage?.mediaItemUrl;
+  const desktopHeroImage = backgroundImage || backgroundImageMobile;
+  const heroCaption = story.featuredImage?.node?.caption
+    || story.mobileFeaturedImage?.mobileFeaturedImage?.caption;
   const { title, content } = story;
 
   const ctaData = {
@@ -38,23 +41,23 @@ export default async function StoryPreviewPage({ params }) {
   return (
     <>
       <div className="relative w-full min-h-dvh h-full">
-        {(backgroundImage || backgroundImageMobile) && (
+        {(desktopHeroImage || backgroundImageMobile) && (
           <>
             <div
-              className={`absolute top-0 left-0 w-full h-full bg-cover bg-center ${backgroundImageMobile ? "hidden lg:block" : ""}`}
-              style={{ backgroundImage: `url(${proxyImageUrl(backgroundImage)})` }}
+              className={`absolute top-0 left-0 w-full h-full bg-cover bg-center ${backgroundImageMobile && backgroundImage ? "hidden lg:block" : ""}`}
+              style={{ backgroundImage: `url(${proxyImageUrl(desktopHeroImage)})` }}
             />
-            {backgroundImageMobile && (
+            {backgroundImageMobile && backgroundImage && (
               <div
                 className="absolute top-0 left-0 w-full h-full bg-cover bg-center lg:hidden"
                 style={{ backgroundImage: `url(${proxyImageUrl(backgroundImageMobile)})` }}
               />
             )}
             <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-t from-black/40 to-black/0" />
-            {story.featuredImage?.node?.caption && (
+            {heroCaption && (
               <div
                 className="hidden lg:block absolute bottom-8 right-8 text-xs 2xl:text-sm lg:text-end mt-10 lg:mt-0 text-white"
-                dangerouslySetInnerHTML={{ __html: story.featuredImage.node.caption }}
+                dangerouslySetInnerHTML={{ __html: heroCaption }}
               />
             )}
           </>
