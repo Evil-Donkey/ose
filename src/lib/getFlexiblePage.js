@@ -603,17 +603,19 @@ const FLEXIBLE_CONTENT_QUERY = `
             fieldGroupName
             sectionLabel
             title
-            exits {
-              description
-              title
-              url
-              logo {
-                altText
-                caption
-                mediaItemUrl
-                mediaDetails {
-                  height
-                  width
+            exitRows {
+              cards {
+                description
+                title
+                url
+                logo {
+                  altText
+                  caption
+                  mediaItemUrl
+                  mediaDetails {
+                    height
+                    width
+                  }
                 }
               }
             }
