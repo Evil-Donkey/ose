@@ -52,7 +52,7 @@ export default async function NewsPageView({ preview = false, pageId = "1573" })
         meganavLinks={meganavLinks}
         meganavData={meganavData}
       />
-      <CTA data={ctaData} />
+      <CTA data={ctaData} imageHoverZoom={false} />
     </>
   );
 }

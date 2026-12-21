@@ -226,7 +226,7 @@ export default function AllPosts({ items, categories = [], sectors = [] }) {
                       src={image}
                       alt={getPostImageAlt(item)}
                       fill
-                      className="object-cover group-hover:scale-105 transition-transform duration-300"
+                      className="object-cover"
                       sizes="(max-width: 768px) 100vw, 33vw"
                     />
                   ) : (
@@ -235,7 +235,7 @@ export default function AllPosts({ items, categories = [], sectors = [] }) {
                 </div>
                 <div className="flex flex-col justify-center space-y-2 lg:space-y-3">
                   {category && (
-                    <span className="inline-block w-fit bg-lightblue text-white px-3 py-1 rounded-full text-xs font-medium uppercase tracking-wide">
+                    <span className="inline-block w-fit bg-lightblue-02 text-white px-3 py-1 rounded-full text-xs font-medium uppercase tracking-wide">
                       {category}
                     </span>
                   )}

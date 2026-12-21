@@ -17,61 +17,71 @@ import {
 
 const stripTags = (html) => (html ? html.replace(/<[^>]+>/g, "") : "");
 
-function FeaturedMeta({
-  category,
-  date,
-  title,
-  shortDescription,
-  variant,
-}) {
-  const isOverlay = variant === "overlay";
-  const isDark = variant === "below-dark";
+function FeaturedImage({ image, alt, colour, priority, sizes }) {
+  if (image) {
+    return (
+      <Image
+        src={image}
+        alt={alt}
+        fill
+        className="object-cover"
+        sizes={sizes}
+        priority={priority}
+      />
+    );
+  }
+
+  return <div className={`absolute inset-0 ${colour}`} />;
+}
+
+function FeaturedMeta({ category, date, title, variant }) {
+  const isBelowDark = variant === "below-dark";
+  const isSplitNews = variant === "split-news";
+  const isSplitStories = variant === "split-stories";
+  const isSplit = isSplitNews || isSplitStories;
+
+  const pillClass = "bg-lightblue-02 text-white";
+
+  const dateClass = isSplitNews
+    ? "text-white"
+    : isSplitStories
+      ? "text-blue-02"
+      : isBelowDark
+        ? "text-white/80"
+        : "text-blue-02/70";
+
+  const titleClass = isSplitNews
+    ? "text-3xl xl:text-[2.75rem] leading-tight text-white transition-colors group-hover:text-lightblue"
+    : isSplitStories
+      ? "text-3xl xl:text-[2.75rem] leading-tight text-blue-02 transition-colors group-hover:text-lightblue"
+      : isBelowDark
+        ? "text-2xl leading-tight text-white transition-colors group-hover:text-lightblue"
+        : "text-2xl leading-tight text-darkblue transition-colors group-hover:text-lightblue";
 
   return (
-    <div className={`space-y-3 ${isOverlay ? "space-y-4 text-white" : ""}`}>
+    <div className={`space-y-3 ${isSplit ? "space-y-5" : ""}`}>
       {category && (
         <span
-          className={`inline-block px-3 py-1 rounded-full text-xs font-medium uppercase tracking-wide ${
-            isOverlay
-              ? "bg-lightblue-02 text-white"
-              : "bg-lightblue text-white"
-          }`}
+          className={`inline-block px-3 py-1 rounded-full text-xs font-medium uppercase tracking-wide ${pillClass}`}
         >
           {category}
         </span>
       )}
       {date && (
-        <p
-          className={`text-sm font-medium uppercase tracking-wide ${
-            isOverlay
-              ? "text-white"
-              : isDark
-                ? "text-white/80"
-                : "text-blue-02/70"
-          }`}
-        >
+        <p className={`text-sm font-medium uppercase tracking-wide ${dateClass}`}>
           {formatDate(date)}
         </p>
       )}
       {title && (
         <h3
-          className={`leading-tight ${
-            isOverlay
-              ? "text-2xl lg:text-4xl text-white"
-              : isDark
-                ? "text-2xl text-white"
-                : "text-2xl text-darkblue"
-          }`}
+          className={titleClass}
           dangerouslySetInnerHTML={{ __html: title }}
         />
       )}
-      {shortDescription && isOverlay && (
-        <p className="text-base lg:text-lg text-white/90 max-w-xl">
-          {shortDescription}
-        </p>
-      )}
-      {isOverlay && (
-        <span className="inline-block bg-lightblue hover:bg-darkblue text-white text-sm lg:text-xs xl:text-base font-normal px-6 py-3 rounded-full shadow text-center transition-colors cursor-pointer w-max uppercase">
+      {isSplit && (
+        <span
+          className="inline-block bg-lightblue hover:bg-darkblue text-white text-sm lg:text-xs xl:text-base font-normal px-6 py-3 rounded-full shadow text-center transition-colors cursor-pointer w-max uppercase"
+        >
           Read more
         </span>
       )}
@@ -116,37 +126,46 @@ export default function FeaturedCarousel({
                 className="block group"
                 aria-label={`Read: ${stripTags(item.title)}`}
               >
-                <div className="relative aspect-3/2 md:aspect-video overflow-hidden rounded-2xl">
-                  {image ? (
-                    <Image
-                      src={image}
+                <div
+                  className={`lg:grid lg:grid-cols-2 lg:overflow-hidden lg:rounded-[20px] lg:min-h-[500px] ${
+                    isDark
+                      ? "lg:bg-white"
+                      : "lg:bg-[linear-gradient(58.43deg,rgb(11,6,73)_3.59%,rgb(54,113,155)_61.17%)]"
+                  }`}
+                >
+                  <div
+                    className={`relative aspect-3/2 overflow-hidden rounded-2xl lg:aspect-auto lg:rounded-none lg:min-h-[500px] ${
+                      isDark ? "" : "lg:order-2"
+                    }`}
+                  >
+                    <FeaturedImage
+                      image={image}
                       alt={getPostImageAlt(item)}
-                      fill
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
-                      sizes="100vw"
+                      colour={colour}
                       priority={index === 0}
+                      sizes="(min-width: 1024px) 50vw, 100vw"
                     />
-                  ) : (
-                    <div className={`absolute inset-0 ${colour}`} />
-                  )}
-                  <div className="hidden md:block absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent" />
-                  <div className="hidden md:flex relative z-10 h-full p-8 lg:p-14 max-w-3xl xl:max-w-xl">
+                  </div>
+                  <div className="lg:hidden mt-4">
                     <FeaturedMeta
                       category={category}
                       date={item.date}
                       title={item.title}
-                      shortDescription={item.news?.shortDescription}
-                      variant="overlay"
+                      variant={isDark ? "below-dark" : "below-light"}
                     />
                   </div>
-                </div>
-                <div className="md:hidden mt-4">
-                  <FeaturedMeta
-                    category={category}
-                    date={item.date}
-                    title={item.title}
-                    variant={isDark ? "below-dark" : "below-light"}
-                  />
+                  <div
+                    className={`hidden lg:flex flex-col justify-center px-10 xl:px-14 py-12 ${
+                      isDark ? "" : "lg:order-1"
+                    }`}
+                  >
+                    <FeaturedMeta
+                      category={category}
+                      date={item.date}
+                      title={item.title}
+                      variant={isDark ? "split-stories" : "split-news"}
+                    />
+                  </div>
                 </div>
               </Link>
             </SwiperSlide>

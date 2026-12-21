@@ -64,14 +64,14 @@ export default function LatestCarousel({
                 className="block group h-full"
                 aria-label={`Read: ${item.title}`}
               >
-                <div className="transition-all duration-300 hover:-translate-y-1 h-full flex flex-col">
+                <div className="h-full flex flex-col">
                   <div className="relative aspect-3/2 rounded-xl overflow-hidden">
                     {image ? (
                       <Image
                         src={image}
                         alt={getPostImageAlt(item)}
                         fill
-                        className="object-cover group-hover:scale-105 transition-transform duration-300"
+                        className="object-cover"
                         sizes="(max-width: 1024px) 50vw, 25vw"
                       />
                     ) : (
@@ -88,7 +88,7 @@ export default function LatestCarousel({
                   </div>
                   <div className="py-4 space-y-2">
                     {category && (
-                      <span className="inline-block bg-lightblue text-white px-2 py-1 rounded-full text-xs font-medium uppercase tracking-wide">
+                      <span className="inline-block bg-lightblue-02 text-white px-2 py-1 rounded-full text-xs font-medium uppercase tracking-wide">
                         {category}
                       </span>
                     )}
@@ -102,7 +102,7 @@ export default function LatestCarousel({
                       </p>
                     )}
                     <h3
-                      className={`text-sm leading-tight line-clamp-3 ${
+                      className={`text-sm lg:text-base leading-tight line-clamp-3 transition-colors group-hover:text-lightblue ${
                         isLight ? "text-blue-02" : "text-white"
                       }`}
                     >
