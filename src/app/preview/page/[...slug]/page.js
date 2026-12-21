@@ -26,6 +26,7 @@ import NewsPageView from "@/app/news/NewsPageView";
 import UncoverPageView from "@/app/uncover/UncoverPageView";
 import ShareholderPortalSignupView from "@/app/shareholder-information-signup/ShareholderPortalSignupView";
 import FounderServicesPageView from "@/app/founder-services/FounderServicesPageView";
+import WhatPageView, { WhatClonePageView } from "@/app/what/WhatPageView";
 
 export const metadata = { title: "Preview" };
 
@@ -86,6 +87,9 @@ const CUSTOM_PREVIEW_BY_DATABASE_ID = {
   1573: NewsPageView,
   1704: UncoverPageView,
   4577: FounderServicesPageView,
+  4349: WhatPageView,
+  // Clone of What, kept unpublished so the client can test without changing /what
+  5547: WhatClonePageView,
 };
 
 export default async function PagePreviewPage({ params }) {
