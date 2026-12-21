@@ -13,7 +13,7 @@ import { useCompactSections } from "@/components/PageTheme";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const CTA = ({ data, storiesData }) => {
+const CTA = ({ data, storiesData, imageHoverZoom = true }) => {
   const compact = useCompactSections();
     const ctaTitleRef = useRef([]);
     const ctaCopyRef = useRef(null);
@@ -110,7 +110,7 @@ const CTA = ({ data, storiesData }) => {
                                         ? getOptimizedImageProps(backgroundImage, {
                                             context: 'card',
                                             index,
-                                            className: `absolute inset-0 w-full h-full object-cover ${ctaLabel ? 'group-hover:scale-110' : ''} transition-all duration-300`
+                                            className: `absolute inset-0 w-full h-full object-cover ${ctaLabel && imageHoverZoom ? 'group-hover:scale-110' : ''} transition-all duration-300`
                                         })
                                         : null;
                                     return imageProps ? <ResponsiveImage {...imageProps} /> : null;
